@@ -1,96 +1,95 @@
+"""
+Завдання 1.3 (підвищеної складності) — задачу 1.1 вирішити методом середнього (МС)
+та порівняти з МНК.
+
+МС: вибірка ділиться на K = 3 частини по N1 = int(N/K) елементів, у кожній
+обчислюються середні t_k,mid та y_k,mid (1.16), далі розв'язується система (1.18):
+    a0 + a1*t_k,mid + a2*t_k,mid^2 = y_k,mid ,  k = 0, 1, 2
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from scipy.linalg import solve
+import dm_library as dm
+
+GN, SN = dm.GN, dm.SN
+IMG = dm.out_dir(__file__, "images")
+RES = dm.out_dir(__file__, "results")
 
 
-def get_polinom(a, t):
-    return np.polyval(a[::-1], t)
+def average_method(t, y, K=3):
+    """Метод середнього за формулами (1.16)–(1.18). Повертає коефіцієнти a0..a(K-1)."""
+    N1 = len(t) // K
+    t_mid = np.array([np.mean(t[k * N1:(k + 1) * N1]) for k in range(K)])
+    y_mid = np.array([np.mean(y[k * N1:(k + 1) * N1]) for k in range(K)])
+    B = np.vander(t_mid, K, increasing=True)  # [1, t_mid, t_mid^2]  — матричний вигляд (1.12)
+    return solve(B, y_mid)
 
 
-def average_method(t, y):
-    mid_t = np.mean(t)
-    mid_y = np.mean(y)
-
-    t_squared = np.mean(t ** 2)
-
-    B = np.array([
-        [1, mid_t, t_squared],
-        [1, t[int(len(t) / 2)], t[int(len(t) / 2)] ** 2],
-        [1, t[-1], t[-1] ** 2]
-    ])
-
-    C = np.array([mid_y, y[int(len(t) / 2)], y[-1]])
-
-    A = solve(B, C)
-
-    return A[::-1]
+def least_squares_method(t, y, n=2):
+    A0, B0 = dm.get_matrix_LSM(t, y, n)
+    return solve(A0, B0)
 
 
-def least_squares_method(t, y):
-    A = np.column_stack((np.ones_like(t), t, t ** 2))
-    coeffs = solve(A.T @ A, A.T @ y)
-    return coeffs[::-1]
-
-
-if __name__ == '__main__':
-    a = np.array([14, 0.042, 0.0066])
-    print('Теоретичні коефіцієнти ідеальної моделі:')
-    print(', '.join(['{:.5f}'.format(i) for i in a]))
-
-    N = 100
-    t = np.arange(1, N + 1)
-    y = get_polinom(a, t)
-
+if __name__ == "__main__":
+    print("------------------\nЗавдання 1.3\n------------------")
+    a = np.array([10 + 2 * GN, 0.01 + 0.002 * SN, 0.005 + 0.0001 * SN])
+    t = np.arange(1.0, 101.0, 1.0)
+    N = len(t)
+    y = dm.get_polinom(a, t)
     noise_levels = [0.1, 0.25, 0.5, 1.0]
 
-    for noise_level in noise_levels:
-        y_max = np.max(np.abs(y))
-        sigma = y_max * noise_level / 3
-
-        print("--------------")
-        print(f" noise_level = {noise_level},   y_max = {y_max},    sigma = {sigma:.5f}")
-
+    rows = []
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7.5), sharex=True)
+    for ax, noise_level in zip(axes.ravel(), noise_levels):
+        sigma = np.max(np.abs(y)) * noise_level / 3
         np.random.seed(7319014)
-        noise = np.random.normal(0, sigma, size=N)
-        y_exp = y + noise
+        y_exp = y + np.random.normal(0, sigma, size=N)
 
-        a_appr = least_squares_method(t, y_exp)
-        print('МНК-оцінки коефіцієнтів (Метод найменших квадратів):')
-        print(', '.join(['{:.5f}'.format(i) for i in a_appr]))
+        for name, a_est in (("МНК", least_squares_method(t, y_exp)),
+                            ("МС", average_method(t, y_exp))):
+            st = dm.deviation_stats(y, dm.get_polinom(a_est, t))
+            d_a = np.abs((a - a_est) / a)
+            rows.append({"noise_level": noise_level, "метод": name,
+                         "a0*": a_est[0], "a1*": a_est[1], "a2*": a_est[2],
+                         "δa0": d_a[0], "δa1": d_a[1], "δa2": d_a[2], "σ[Δy]": st["std"]})
+            print(f"noise={noise_level:<5} {name}: a*={np.array2string(a_est, precision=5)}, "
+                  f"δa={np.array2string(d_a, precision=3)}, σ[Δy]={st['std']:.4e}")
 
-        a_average = average_method(t, y_exp)
+        a_lsm = least_squares_method(t, y_exp)
+        a_avg = average_method(t, y_exp)
+        ax.plot(t, y_exp, color=dm.C_NOISE, lw=1, marker="o", ms=2.5, label="Зашумлені дані")
+        ax.plot(t, y, color=dm.C_BLUE, label="Ідеальна модель")
+        ax.plot(t, dm.get_polinom(a_lsm, t), color=dm.C_ORANGE, ls="--", label="МНК")
+        ax.plot(t, dm.get_polinom(a_avg, t), color=dm.C_VIOLET, ls=":", lw=2.4,
+                label="Метод середнього")
+        ax.set_title(f"noise_level = {noise_level}")
+        ax.set_ylabel("y(t)")
+    for ax in axes[1]:
+        ax.set_xlabel("t")
+    axes[0, 0].legend(loc="upper left")
+    fig.suptitle("Завдання 1.3 — МНК проти методу середнього", fontweight="bold")
+    dm.save_fig(fig, IMG / "1_3_lsm_vs_average.png")
 
-        print('Метод середнього коефіцієнти:')
-        print(', '.join(['{:.5f}'.format(i) for i in a_average]))
+    df = pd.DataFrame(rows)
+    dm.save_table(df, RES / "table_1_3")
 
-        d_a = np.abs((a - a_average) / a)
-
-        print('Відносні похибки коефіцієнтів (Метод середнього)')
-        print(', '.join(['{:.5f}'.format(i) for i in d_a]))
-
-        y_appr = get_polinom(a_appr, t)
-        dy = y - y_appr
-        mid_dy = np.mean(dy)
-        max_dy = np.max(np.abs(dy))
-        disp_dy = np.var(dy)
-        stdev_dy = np.sqrt(disp_dy)
-
-        print('    Характеристики відхилення \n    ідентифікованої функції від ідеальної:')
-        print(f"середнє відхилення = {mid_dy:.5f},    максимальне відхилення = {max_dy:.5f}")
-        print(f"дисперсія відхилення = {disp_dy:.5f},   СКО (стандартне) відхилення = {stdev_dy:.5f}")
-
-        plt.figure()
-        plt.rc('font', size=9)
-        plt.rcParams['font.family'] = 'Times New Roman'
-
-        plt.plot(t, y, 'b-', linewidth=1.0, label='Ідеальна модель')
-        plt.plot(t, y_exp, 'r--', linewidth=0.5, label='Зашумлені дані')
-        plt.plot(t, y_appr, 'g-', linewidth=1.0, label='Ідентифікована модель (МНК)')
-        plt.plot(t, get_polinom(a_average, t), 'm-', linewidth=1.0, label='Ідентифікована модель (середнє)')
-
-        plt.xlabel('Значення аргументу t')
-        plt.ylabel('Значення функцій y(t)')
-        plt.legend()
-        plt.grid(True)
-        plt.title(f'Уровень шума: {noise_level}')
-        plt.show()
+    # Порівняння СКВ відхилення двох методів
+    fig, ax = plt.subplots(figsize=(7.5, 4))
+    w = 0.38
+    x = np.arange(len(noise_levels))
+    for i, (name, c) in enumerate((("МНК", dm.C_ORANGE), ("МС", dm.C_VIOLET))):
+        vals = df[df["метод"] == name]["σ[Δy]"].values
+        ax.bar(x + (i - 0.5) * w, vals, width=w - 0.03, color=c, label=name)
+    ax.set_xticks(x, [str(v) for v in noise_levels])
+    ax.set_xlabel("noise_level")
+    ax.set_ylabel("СКВ відхилення від ідеальної моделі")
+    ax.set_title("Точність МНК і методу середнього")
+    ax.legend()
+    ax.grid(axis="x", visible=False)
+    dm.save_fig(fig, IMG / "1_3_std_compare.png")
+    print("\n", df.to_string(index=False))

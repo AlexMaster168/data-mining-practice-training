@@ -1,0 +1,41 @@
+Точність на навчальній вибірці: 1.000
+Точність на тестовій вибірці: 0.967
+Глибина дерева: 5, листків: 9
+Новий об'єкт [3.0, 3.7, 4.1, 2.4] -> versicolor
+
+              precision    recall  f1-score   support
+
+      setosa      1.000     1.000     1.000        10
+  versicolor      0.909     1.000     0.952        10
+   virginica      1.000     0.900     0.947        10
+
+    accuracy                          0.967        30
+   macro avg      0.970     0.967     0.967        30
+weighted avg      0.970     0.967     0.967        30
+
+Правила дерева:
+|--- petal width (cm) <= 0.80
+|   |--- class: 0
+|--- petal width (cm) >  0.80
+|   |--- petal width (cm) <= 1.75
+|   |   |--- petal length (cm) <= 5.05
+|   |   |   |--- petal width (cm) <= 1.65
+|   |   |   |   |--- class: 1
+|   |   |   |--- petal width (cm) >  1.65
+|   |   |   |   |--- petal length (cm) <= 4.75
+|   |   |   |   |   |--- class: 2
+|   |   |   |   |--- petal length (cm) >  4.75
+|   |   |   |   |   |--- class: 1
+|   |   |--- petal length (cm) >  5.05
+|   |   |   |--- sepal length (cm) <= 6.05
+|   |   |   |   |--- class: 1
+|   |   |   |--- sepal length (cm) >  6.05
+|   |   |   |   |--- class: 2
+|   |--- petal width (cm) >  1.75
+|   |   |--- petal length (cm) <= 4.85
+|   |   |   |--- sepal width (cm) <= 3.10
+|   |   |   |   |--- class: 2
+|   |   |   |--- sepal width (cm) >  3.10
+|   |   |   |   |--- class: 1
+|   |   |--- petal length (cm) >  4.85
+|   |   |   |--- class: 2

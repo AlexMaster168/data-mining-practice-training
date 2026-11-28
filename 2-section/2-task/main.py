@@ -1,144 +1,111 @@
+"""
+Завдання 2.2 (підвищеної складності) — структурна ідентифікація з повним перебором
+структур (табл. 2.3, Алгоритм 2.4) на розрідженій «справжній» моделі № 9:
+    y = a0 + a3*t^3,   a = [10 + 0.05*SN, 0, 0, 0.5].
+Головне питання: чи стійкіші рішення на розрідженій матриці до зростання шуму
+порівняно з суцільними структурами (Завдання 2.1)?
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
-import matplotlib.pyplot as plt
 import pandas as pd
+import matplotlib.pyplot as plt
+import dm_library as dm
 
-def get_polinom(a, t):
-    N = len(t)
-    M = len(a)
-    y = np.zeros(N)
-    for i in range(N):
-        y[i] = a[0]
-    if M == 0:
-        return y[0]
-    for i in range(N):
-        t_pow = 1
-        for k in range(1, M):
-            t_pow *= t[i]
-            y[i] += a[k] * t_pow
-    return y
+GN, SN = dm.GN, dm.SN
+IMG = dm.out_dir(__file__, "images")
+RES = dm.out_dir(__file__, "results")
 
-
-def least_squares(t, y_exp, M):
-    N = len(t)
-    A = np.vander(t, M + 1, increasing=True)
-    a = np.linalg.lstsq(A, y_exp, rcond=None)[0]
-    return a
+N_YEAR = 365
+N_PR = int(0.6 * N_YEAR)
+N_MONTH = 30
+N_ALL = N_YEAR + N_MONTH
+N_DEG = 3
+NOISE_LEVELS = [0.0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0]
+STRUCTURES = dm.get_structure(N_DEG)          # 0..15, індекс у списку = ступінь
+CONTINUOUS = [1, 3, 7, 15]                    # суцільні структури (табл. 2.2) — для порівняння
 
 
-def get_polinom_coef(y_exp, t, M):
-    a_c = least_squares(t, y_exp, M)
-    return a_c
-
-def generate_models(start, end, num_bits):
-    models = {}
-    for i in range(start, end + 1):
-        binary = [(i >> j) & 1 for j in range(num_bits - 1, -1, -1)]
-        models[i] = binary
-    return models
+def structure_name(model):
+    s = STRUCTURES[model]
+    terms = [("a0" if k == 0 else f"a{k}t" if k == 1 else f"a{k}t^{k}") for k in range(len(s)) if s[k]]
+    return " + ".join(terms)
 
 
-if __name__ == '__main__':
-    GN = 2
-    SN = 16
+def select(t, y_exp, candidates):
+    """Алгоритм 2.4: МНК по пробній вибірці на прорідженій матриці, вибір по контрольній,
+    уточнення по всьому року, прогноз на місяць."""
+    A0, B0 = dm.get_matrix_LSM(t[:N_PR], y_exp[:N_PR], N_DEG)
+    ctrl = {}
+    for model in candidates:
+        A, B = dm.get_part_matrix_LSM(A0, B0, STRUCTURES[model])
+        a = dm.coefficient_shift(np.linalg.solve(A, B), STRUCTURES[model])
+        ctrl[model] = np.std(y_exp[N_PR:N_YEAR] - dm.get_polinom(a, t[N_PR:N_YEAR]))
+    best = min(ctrl, key=ctrl.get)
+    a_opt = dm.fit_structure(t[:N_YEAR], y_exp[:N_YEAR], STRUCTURES[best])
+    return best, a_opt, ctrl
 
-    N_year = 365
-    N_pr = int(0.6 * N_year)
-    N_month = 30
-    N_all = N_year + N_month
-    t = np.linspace(0, N_year / N_all, N_all)
-    t_train = t[:N_year]
-    t_test = t[N_year:]
 
-    a_true = np.zeros(4)
-    a_true[0] = 10 + 0.05 * SN
-    a_true[1] = 0
-    a_true[2] = 0
-    a_true[3] = 0.5
+if __name__ == "__main__":
+    print("--- Завдання 2.2: повний перебір структур ---")
+    t = np.linspace(0, N_YEAR / N_ALL, N_ALL)
+    a = np.array([10 + 0.05 * SN, 0, 0, 0.5])
+    print(f"«Справжня» модель №9: y = {a[0]} + {a[3]}·t³")
+    y = dm.get_polinom(a, t)
 
-    print('Справжній коефіцієнт моделі:')
-    print(a_true)
-
-    y_true = get_polinom(a_true, t)
-
-    noise_levels = [0.0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0]
-    results = []
-    models = generate_models(0, 15, 4)
-
-    # models = {
-    #     'None': (0, 0, 0, 0),
-    #     '1': (0, 0, 0, 1),
-    #     '2': (0, 0, 1, 0),
-    #     '3': (0, 0, 1, 1),
-    #     '4': (0, 1, 0, 0),
-    #     '5': (0, 1, 0, 1),
-    #     '6': (0, 1, 1, 0),
-    #     '7': (0, 1, 1, 1),
-    #     '8': (1, 0, 0, 0),
-    #     '9': (1, 0, 0, 1),
-    #     '10': (1, 0, 1, 0),
-    #     '11': (1, 0, 1, 1),
-    #     '12': (1, 1, 0, 0),
-    #     '13': (1, 1, 0, 1),
-    #     '14': (1, 1, 1, 0),
-    #     '15': (1, 1, 1, 1),
-    # }
-
-    for idx, noise_level in enumerate(noise_levels, 1):
-        sigma = noise_level
-        print(f"\n--- Шумовий рівень: {noise_level} ---")
-
+    rows, ctrl_table = [], []
+    for noise_level in NOISE_LEVELS:
         np.random.seed(7319014)
-        noise = np.random.normal(0, sigma, size=N_all)
-        y_exp = y_true + noise
+        y_exp = y + np.random.normal(0, noise_level, size=N_ALL)
+        best_f, a_f, ctrl = select(t, y_exp, range(1, 16))
+        best_c, a_c, _ = select(t, y_exp, CONTINUOUS)
+        fc_f = dm.get_polinom(a_f, t[N_YEAR:])
+        fc_c = dm.get_polinom(a_c, t[N_YEAR:])
+        rows.append({
+            "σ шуму": noise_level,
+            "структура (повний перебір)": f"№{best_f}: {structure_name(best_f)}",
+            "вірна?": "так" if best_f == 9 else "ні",
+            "СКВ прогнозу (повний)": np.std(y_exp[N_YEAR:] - fc_f),
+            "відхил. від ідеалу (повний)": np.std(y[N_YEAR:] - fc_f),
+            "структура (суцільні, 2.1)": f"№{best_c}: {structure_name(best_c)}",
+            "відхил. від ідеалу (суцільні)": np.std(y[N_YEAR:] - fc_c),
+        })
+        ctrl_table.append({"σ шуму": noise_level, **{f"№{m}": ctrl[m] for m in range(1, 16)}})
+        print(f"σ={noise_level:<6g} повний перебір: №{best_f:<2} ({structure_name(best_f)}), "
+              f"суцільні: №{best_c} ({structure_name(best_c)})")
 
-        sq_errors = []
+        if noise_level == 3.0:
+            fig, ax = plt.subplots(figsize=(10, 5))
+            ax.plot(t[:N_YEAR], y_exp[:N_YEAR], ".", color=dm.C_NOISE, ms=3, label="Дані (рік)")
+            ax.plot(t[N_YEAR:], y_exp[N_YEAR:], ".", color=dm.C_RED, ms=3, label="Дані періоду прогнозу")
+            ax.plot(t, y, color=dm.C_BLUE, label="Справжня модель №9")
+            ax.plot(t, dm.get_polinom(a_f, t), color=dm.C_ORANGE, ls="--",
+                    label=f"Повний перебір: №{best_f}")
+            ax.plot(t, dm.get_polinom(a_c, t), color=dm.C_VIOLET, ls=":", lw=2.4,
+                    label=f"Суцільні структури: №{best_c}")
+            ax.axvline(t[N_PR], color=dm.AXIS, ls="--", lw=1)
+            ax.axvline(t[N_YEAR], color=dm.AXIS, ls="--", lw=1)
+            ax.set_title("Повний перебір структур проти суцільних, σ = 3.0")
+            ax.set_xlabel("t")
+            ax.set_ylabel("y(t)")
+            ax.legend()
+            dm.save_fig(fig, IMG / "2_2_forecast_sigma_3.png")
 
-        for model_num, params in models.items():
-            M = sum(params)
-            a_c = get_polinom_coef(y_exp, t, M)
-            y_pred = get_polinom(a_c, t)
+    df = pd.DataFrame(rows)
+    dm.save_table(df, RES / "table_2_2")
+    dm.save_table(pd.DataFrame(ctrl_table), RES / "table_2_2_control_std", floatfmt=".3g")
+    print("\n", df.to_string(index=False))
 
-            mid_point = int(N_year / 2)
-            B = np.array([
-                y_exp[mid_point - 1],
-                y_exp[mid_point],
-                y_exp[mid_point + 1]
-            ])
-
-            A = np.vander([t[mid_point - 1], t[mid_point], t[mid_point + 1]], M + 1, increasing=True)
-
-            if A.shape[0] == A.shape[1]:
-                a_sol = np.linalg.solve(A, B)
-                y_pred_mid = get_polinom(a_sol, [t[mid_point]])  # Исправленная строка
-            else:
-                a_sol = np.zeros(M + 1)
-                y_pred_mid = 0
-
-            sq_error = np.sqrt(np.mean((y_pred - y_exp) ** 2))
-            sq_errors.append(sq_error)
-
-            if model_num == '9':
-                print(f"Справжня модель (МНК): {a_c}")
-                print(f"Справжня модель (система рівнянь): {a_sol}")
-                print(f"Похибка прогнозу для моделі {model_num}: {sq_error:.5f}")
-
-            if noise_level == 0.001 and model_num in ['9', 'None', '3']:
-                plt.figure(figsize=(12, 6))
-                plt.plot(t, y_true, label='Справжній сигнал', color='blue')
-                plt.scatter(t, y_exp, c='r', label='Експериментальні дані', alpha=0.5)
-                plt.plot(t, y_pred, c='g', label=f'Поліноміальна апроксимація моделі {model_num}', linestyle='--')
-                plt.plot(t[mid_point], y_pred_mid, 'ko', label=f'Прогноз в точці t={t[mid_point]}')
-                plt.title(f'Шумовий рівень: {noise_level}, Модель {model_num}')
-                plt.xlabel('t')
-                plt.ylabel('y')
-                plt.legend()
-                plt.grid(True)
-                plt.show()
-
-            results.append([idx, noise_level] + sq_errors)
-
-    columns = ['Номер дослідження', 'Рівень шуму'] + [f'Похибка для моделі {i}' for i in models.keys()]
-    df = pd.DataFrame(results, columns=columns)
-    df['Похибка для моделі 9'] = df['Похибка для моделі 9'].map('{:.5f}'.format)
-    print(df)
-    df.to_csv('results.csv', index=False)
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    nz = df["σ шуму"] > 0
+    ax.loglog(df["σ шуму"][nz], df["відхил. від ідеалу (повний)"][nz], "o-", color=dm.C_ORANGE,
+              label="Повний перебір (Алгоритм 2.4)")
+    ax.loglog(df["σ шуму"][nz], df["відхил. від ідеалу (суцільні)"][nz], "s--", color=dm.C_VIOLET,
+              label="Суцільні структури (табл. 2.2)")
+    ax.set_xlabel("σ шуму")
+    ax.set_ylabel("СКВ прогнозу від справжньої моделі")
+    ax.set_title("Стійкість прогнозу до шуму")
+    ax.legend()
+    dm.save_fig(fig, IMG / "2_2_stability.png")
