@@ -1,0 +1,15 @@
+Кількість рядків: 150, колонок: 4; ознаки: ['sepal length (cm)', 'sepal width (cm)', 'petal length (cm)', 'petal width (cm)']
+Пропусків у даних: 0
+Розмах ознак, см: {'sepal length (cm)': np.float64(3.6), 'sepal width (cm)': np.float64(2.4), 'petal length (cm)': np.float64(5.9), 'petal width (cm)': np.float64(2.4)}
+
+=== K-Means зі стандартизацією ===
+K за силуетом = 2; обрано K = 3
+accuracy = 0.833; ARI = 0.620; силует = 0.460; помилок: 25
+
+=== K-Means без стандартизації ===
+K за силуетом = 2; обрано K = 3
+accuracy = 0.893; ARI = 0.730; силует = 0.553; помилок: 16
+
+              дані  K  accuracy  ARI  silhouette  K за силуетом
+зі стандартизацією  3     0.833 0.62       0.460              2
+без стандартизації  3     0.893 0.73       0.553              2
