@@ -1,7 +1,7 @@
 """Запускає всі завдання по черзі та перегенеровує графіки (images/) і таблиці (results/).
 Використання:  python run_all.py            — усі завдання
                python run_all.py 3 6        — лише розділи 3 та 6
-               python run_all.py kp         — лише курсовий проект, частина 2
+               python run_all.py kp1 kp2    — лише курсовий проект (частини 1 і 2)
 """
 import os
 import subprocess
@@ -10,7 +10,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-TASKS = sorted(ROOT.glob("[1-8]-section/*/main.py")) + sorted(ROOT.glob("scikit-learn&pandas/4-section*/*/main.py"))
+TASKS = (sorted(ROOT.glob("[1-8]-section/*/main.py")) + sorted(ROOT.glob("scikit-learn&pandas/1-section/*/main.py"))
+         + sorted(ROOT.glob("scikit-learn&pandas/4-section*/*/main.py")))
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -18,7 +19,11 @@ if __name__ == "__main__":
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     failed = []
     for script in TASKS:
-        section = "kp" if script.parent.parent.name.startswith("4-section(") else script.parent.parent.name.split("-")[0]
+        parent = script.parent.parent
+        if parent.parent.name == "scikit-learn&pandas":
+            section = "kp2" if parent.name.startswith("4-section(") else "kp1"
+        else:
+            section = parent.name.split("-")[0]
         if sections and section not in sections:
             continue
         rel = script.relative_to(ROOT)

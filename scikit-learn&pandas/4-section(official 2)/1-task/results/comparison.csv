@@ -1,3 +1,3 @@
 ﻿модель,параметри,MAE (тест),RMSE (тест),R² (тест),MAE (LOO),RMSE (LOO),R² (LOO),прогноз при 61
-DecisionTreeRegressor (варіант 16),"{'max_depth': 6, 'min_samples_leaf': 1}",1.0,1.789,0.998,4.05,11.156,0.934,50.0
-KNeighborsRegressor (порівняння),"{'n_neighbors': 2, 'weights': 'uniform'}",1.2,2.387,0.997,2.28,7.246,0.972,45.0
+DecisionTreeRegressor (парний),"{'max_depth': 6, 'min_samples_leaf': 1}",1.0,1.789,0.998,4.05,11.156,0.934,50.0
+KNeighborsRegressor (непарний),"{'n_neighbors': 2, 'weights': 'uniform'}",1.2,2.387,0.997,2.28,7.246,0.972,45.0

@@ -1,9 +1,10 @@
 """
 Курсовий проект, частина 2. Завдання 2 — класифікація квітів ірису.
 
-Варіант SN = 16 (парний):
+Розв'язано обидва варіанти:
   2а. Decision Tree Classifier — для всіх варіантів;
-  2б. K-Nearest Neighbors Classifier — для парного варіанту.
+  2б. K-Nearest Neighbors Classifier — парний варіант (мій, 16);
+  2в. Gaussian Naive Bayes Classifier — непарний варіант.
 Кроки: дослідження датасету, перевірка пропусків, графіки ознак, розбиття 80/20,
 навчання, точність, матриця помилок, дерево рішень, класифікація нового об'єкта.
 
@@ -22,6 +23,7 @@ from sklearn.datasets import load_iris  # noqa: E402
 from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold  # noqa: E402
 from sklearn.tree import DecisionTreeClassifier, plot_tree  # noqa: E402
 from sklearn.neighbors import KNeighborsClassifier  # noqa: E402
+from sklearn.naive_bayes import GaussianNB  # noqa: E402
 from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -84,7 +86,7 @@ if __name__ == "__main__":
     out(f"Новий об'єкт {NEW_OBJECT[0]} -> {iris.target_names[dtc.predict(NEW_OBJECT)[0]]}")  # 9.
 
     # ---------------- 2б. KNN (парний варіант) ----------------
-    out("\n=== K-Nearest Neighbors Classifier ===")
+    out("\n=== K-Nearest Neighbors Classifier (парний варіант) ===")
     # Підбір K за 5-кратною крос-валідацією на навчальній вибірці
     cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
     ks = list(range(1, 31))
@@ -106,8 +108,18 @@ if __name__ == "__main__":
     fig.savefig(IMG / "knn_accuracy_vs_k.png", bbox_inches="tight")
     plt.close(fig)
 
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.3))
-    for ax, cm, name, acc in ((axes[0], cm_dt, "Decision Tree", acc_dt), (axes[1], cm_knn, f"KNN, K={k_opt}", acc_knn)):
+    # ---------------- 2в. Gaussian Naive Bayes (непарний варіант) ----------------
+    out("\n=== Gaussian Naive Bayes Classifier (непарний варіант) ===")
+    gnb = GaussianNB().fit(X_train, y_train)   # параметрів для підбору немає
+    acc_gnb = gnb.score(X_test, y_test)
+    cm_gnb = confusion_matrix(y_test, gnb.predict(X_test))
+    out(f"Точність на тестовій вибірці: {acc_gnb:.3f}")
+    out(f"Матриця помилок:\n{cm_gnb}")
+    out(f"Новий об'єкт {NEW_OBJECT[0]} -> {iris.target_names[gnb.predict(NEW_OBJECT)[0]]}")
+
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.3))
+    for ax, cm, name, acc in ((axes[0], cm_dt, "Decision Tree", acc_dt), (axes[1], cm_knn, f"KNN, K={k_opt}", acc_knn),
+                              (axes[2], cm_gnb, "Gaussian NB", acc_gnb)):
         ConfusionMatrixDisplay(cm, display_labels=iris.target_names).plot(ax=ax, cmap="Blues", colorbar=False)
         ax.grid(False)
         ax.set_title(f"{name}: accuracy = {acc:.3f}")

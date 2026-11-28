@@ -1,8 +1,9 @@
 """
 Курсовий проект, частина 2. Завдання 1 — модель регресії «ефективність від дозування» (Med.csv).
 
-Варіант SN = 16 (парний) -> DecisionTreeRegressor.
-Для порівняння (не обов'язково) також навчено KNeighborsRegressor (непарний варіант).
+Розв'язано обидва варіанти:
+  парний (мій, 16) -> DecisionTreeRegressor;
+  непарний         -> KNeighborsRegressor.
 Оцінка якості: MAE, RMSE, R² на тестовій вибірці 80/20 та крос-валідацією «leave-one-out»
 (вибірка мала — 50 точок, тому одного розбиття недостатньо для надійної оцінки).
 Інтерполяція: ефективність при дозуванні 61.
@@ -53,11 +54,11 @@ if __name__ == "__main__":
 
     # Параметри моделей підбираються крос-валідацією лише на навчальній вибірці
     models = {
-        "DecisionTreeRegressor (варіант 16)": GridSearchCV(
+        "DecisionTreeRegressor (парний)": GridSearchCV(
             DecisionTreeRegressor(random_state=SEED),
             {"max_depth": [2, 3, 4, 5, 6, None], "min_samples_leaf": [1, 2, 3]},
             cv=5, scoring="neg_mean_absolute_error"),
-        "KNeighborsRegressor (порівняння)": GridSearchCV(
+        "KNeighborsRegressor (непарний)": GridSearchCV(
             KNeighborsRegressor(), {"n_neighbors": [1, 2, 3, 4, 5, 7], "weights": ["uniform", "distance"]},
             cv=5, scoring="neg_mean_absolute_error"),
     }
