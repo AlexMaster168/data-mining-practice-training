@@ -1,211 +1,132 @@
+"""
+Завдання 4.1 — вплив шуму на точність оцінювання моделі
+    y(t) = a0 + a1 t + a2 t^2 + a3 t^3 + Σ sin(2π F_k t) + ξ(t)
+комплексним алгоритмом (Лістинг 4.4): доповнення до парної функції -> ДПФ -> ФНЧ ->
+зворотне ДПФ -> декомпозиція диференціюванням–інтегруванням (Алгоритм 4.3, n = 2).
+Треба знайти мінімальний noise_level*, при якому відносне відхилення оцінки моделі > 20%.
+
+Завдання 4.3 (підвищеної складності) — усі розрахунки в циклі по noise_level
+та автоматичний вивід графіків для noise_level* (реалізовано тут же).
+
+ВИПРАВЛЕНО відносно Лістингу 4.4 посібника:
+  * PI2 = np.pi -> 2π (у лістингу частоти фактично були вдвічі меншими);
+  * для подвоєного (2N) масиву крок частоти дорівнює 1/(2·SECONDS), а не 1/SECONDS —
+    інакше реальна частота зрізу ФНЧ вдвічі нижча за задану і зрізає гармоніку f2;
+  * відхилення рахуються по модулю (max|Δy|), а не як max(Δy) зі знаком.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
+import dm_library as dm
+
+GN, SN = dm.GN, dm.SN
+IMG = dm.out_dir(__file__, "images")
+RES = dm.out_dir(__file__, "results")
+
+SAMPLES_PER_SECOND = 4000
+SECONDS = 1
+NS = SAMPLES_PER_SECOND * SECONDS
+F_LFF = 50  # частота зрізу ФНЧ, Гц
+NOISE_LEVELS = [0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 25.0, 50.0, 100.0]
+THRESHOLD = 0.2
 
 
-def derivative(g, t, n):
-    T = np.max(t) - np.min(t)
-    if n == 0:
-        return g
-    else:
-        N1 = len(g) - 1
-        y = np.zeros(N1, float)
-        for k in range(N1):
-            y[k] = g[k + 1] - g[k]
-        y = y * N1 / T
-        return derivative(y, t, n - 1)
+def model():
+    t = np.linspace(0, SECONDS, NS)
+    An = np.array([1 + GN * 0.1, 20 - 0.05 * SN, 10 + 0.01 * SN, 5 + 0.002 * SN])
+    Fn = np.array([10.0, 17.0, 24.0]) * (1 + 0.01 * SN) / SECONDS
+    g = dm.get_polinom(An, t)
+    p = np.sum(np.sin(2 * np.pi * Fn[:, None] * t[None, :]), axis=0)
+    return t, An, Fn, g, p
 
 
-def antiderivative(g, t, n):
-    T = np.max(t) - np.min(t)
-    N = len(g)
-    if n == 0:
-        return g
-    else:
-        y = np.zeros(N, float)
-        y[0] = 0
-        for k in range(1, N):
-            y[k] = y[k - 1] + g[k]
-        y = y * T / N
-        y = y - np.mean(y)
-        return antiderivative(y, t, n - 1)
+def solve(t, g, p, noise_level):
+    y0 = g + p
+    np.random.seed(78363 + GN)
+    y = y0 + np.random.uniform(-noise_level, noise_level, NS)
+    y2 = dm.even_extension(y)                       # Алгоритм 4.2, кроки 1–2
+    spy = np.fft.rfft(y2) / NS
+    s_re_max, s_im_max = np.max(np.abs(spy.real)), np.max(np.abs(spy.imag))
+    m_lff = int(F_LFF * 2 * SECONDS)                 # індекс частоти зрізу у спектрі 2N-масиву
+    spy[m_lff:] = 0
+    yF = np.fft.irfft(spy, n=2 * NS)[:NS] * NS       # оцінка всієї моделі
+    cgk = dm.deriv_antideriv(yF, t, 2)               # оцінка КГК p*(t)
+    N1 = len(cgk)
+    tr = yF[:N1] - cgk                               # оцінка тренду g*(t)
+    ym = np.max(np.abs(y0))
+    return {
+        "y": y, "yF": yF, "cgk": cgk, "tr": tr, "N1": N1,
+        "δ моделі": np.max(np.abs(y0 - yF)) / ym,
+        "δ моделі (СКВ)": np.std(y0 - yF) / ym,
+        "δ КГК": np.max(np.abs(cgk - p[:N1])) / ym,
+        "δ тренду": np.max(np.abs(tr - g[:N1])) / ym,
+        "Im/Re спектру": s_im_max / s_re_max,
+    }
 
 
-def deriv_antideriv(g, t, n):
-    y = derivative(g, t, n)
-    y = antiderivative(y, t, n)
-    return y
+def plot_case(t, g, p, r, noise_level, path):
+    y0 = g + p
+    N1 = r["N1"]
+    nt = int(0.5 * NS)
+    fig, axes = plt.subplots(3, 1, figsize=(10, 9))
+    axes[0].plot(t[:nt], r["y"][:nt], color=dm.C_NOISE, lw=0.7, label=f"y(t) = y0(t) + ξ(t), noise_level = {noise_level}")
+    axes[0].plot(t[:nt], y0[:nt], color=dm.C_BLUE, lw=1.8, label="Ідеальна модель y0(t) = g(t) + p(t)")
+    axes[0].plot(t[:nt], r["yF"][:nt], color=dm.C_ORANGE, lw=1.4, ls="--", label="Оцінка моделі y*(t) після ФНЧ")
+    axes[0].set_title(f"Модель і її оцінка; δ = {r['δ моделі'] * 100:.1f}%")
+    axes[1].plot(t[:N1], p[:N1], color=dm.C_BLUE, lw=1.6, label="Ідеальна КГК p(t)")
+    axes[1].plot(t[:N1], r["cgk"], color=dm.C_ORANGE, lw=1.2, ls="--", label="Оцінка КГК p*(t)")
+    axes[1].set_title(f"Сума гармонійних компонент; δ = {r['δ КГК'] * 100:.1f}%")
+    axes[2].plot(t[:N1], g[:N1], color=dm.C_BLUE, lw=1.6, label="Ідеальний тренд g(t)")
+    axes[2].plot(t[:N1], r["tr"], color=dm.C_ORANGE, lw=1.2, ls="--", label="Оцінка тренду g*(t)")
+    axes[2].set_title(f"Повільний тренд; δ = {r['δ тренду'] * 100:.1f}%")
+    for ax in axes:
+        ax.legend(loc="upper left", fontsize=8)
+        ax.set_xlabel("t, с")
+    dm.save_fig(fig, path)
 
 
-if __name__ == '__main__':
-    print('-------------------------------\nПрограма комплексного застосування')
-    print('алгоритмів фільтрації та декомпозиції\n-------------------------------')
-    PI2 = np.pi
-    SAMPLES_PER_SECOND = 4000
-    SECONDS = 1
-    NS = int(SAMPLES_PER_SECOND * SECONDS)
-    GN = 2
-    SN = 16
+if __name__ == "__main__":
+    print("-------------------------------\nЗавдання 4.1 / 4.3\n-------------------------------")
+    t, An, Fn, g, p = model()
+    print(f"Коефіцієнти тренду: {np.round(An, 4)}; частоти КГК: {np.round(Fn, 3)} Гц")
 
-    noise_levels = [0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 25.0, 50.0, 100.0]
+    rows, runs = [], {}
+    for nl in NOISE_LEVELS:
+        r = solve(t, g, p, nl)
+        runs[nl] = r
+        rows.append({"noise_level": nl, **{k: r[k] for k in
+                     ("δ моделі", "δ моделі (СКВ)", "δ КГК", "δ тренду", "Im/Re спектру")}})
+        print(f"noise_level={nl:6}: δ моделі={r['δ моделі']:.4e}, δ КГК={r['δ КГК']:.4e}, "
+              f"δ тренду={r['δ тренду']:.4e}")
+    df = pd.DataFrame(rows)
+    dm.save_table(df, RES / "table_4_1")
 
-    for noise_level in noise_levels:
-        print(f"Час спостережень {SECONDS} с; кількість відліків {SAMPLES_PER_SECOND}; noise_level = {noise_level}")
-        t = np.linspace(0, SECONDS, NS)
-        N = len(t)
-        f_ind = np.linspace(0, NS, NS)
-        f = f_ind / SECONDS
-        dt = t[1] - t[0]
-        df = f[1] - f[0]
+    above = df[df["δ моделі"] > THRESHOLD]
+    nl_star = float(above["noise_level"].iloc[0]) if len(above) else None
+    print(f"\nnoise_level* (δ моделі > {THRESHOLD:.0%}) = {nl_star}")
+    if nl_star is not None:
+        r = runs[nl_star]
+        protocol = "\n".join(f"{k} = {r[k]:.5e}" for k in
+                             ("δ моделі", "δ моделі (СКВ)", "δ КГК", "δ тренду", "Im/Re спектру"))
+        (RES / "protocol_4_1.txt").write_text(f"noise_level* = {nl_star}\n{protocol}", encoding="utf-8")
+        print(protocol)
+        plot_case(t, g, p, r, nl_star, IMG / "4_1_noise_star.png")
+    plot_case(t, g, p, runs[1.0], 1.0, IMG / "4_1_noise_1.png")
 
-        An = [1, 20, 10, 5]
-        An[0] = An[0] + GN * 0.1
-        An[1] = An[1] - 0.05 * SN
-        An[2] = An[2] + 0.01 * SN
-        An[3] = An[3] + 0.002 * SN
-        M = len(An)
-
-        g = np.zeros(N) + An[0]
-        for m in range(1, M):
-            g = g + An[m] * t ** m
-
-        Fn = np.array([10.0, 17.0, 24.0])
-        Fn = Fn * (1 + 0.01 * SN)
-        M = len(Fn)
-        p = np.zeros(N)
-        F = Fn / SECONDS
-
-        for m in range(M):
-            p += np.sin(PI2 * F[m] * t)
-
-        y0 = g + p
-        np.random.seed(78363 + GN)
-        noise = np.random.uniform(-noise_level, noise_level, N)
-
-        y = y0 + noise
-
-        t2 = np.linspace(0, 2 * SECONDS, 2 * NS)
-        f2 = np.linspace(0, 2 * NS, 2 * NS)
-        N2 = len(t2)
-
-        y_rev = y[::-1]
-        y2 = np.zeros(N2)
-        y2[:N] = y
-        y2[N:N2] = y_rev
-
-        spy = np.fft.rfft(y2) / N
-        s_demo = spy
-        NN = len(spy)
-        s_re = s_demo.real
-        s_im = s_demo.imag
-
-        Flff = 50
-        Mlff = int(Flff / df)
-        spy = np.fft.rfft(y2) / N
-        s_demo = spy
-        NN = len(spy)
-        s_re = s_demo.real
-        s_im = s_demo.imag
-
-        Flff = 50
-        Mlff = int(Flff / df)
-        spy[Mlff:N2 - Mlff] = 0
-
-        yF = np.fft.irfft(spy) * N
-
-        yF1 = yF[:N]
-        dy = np.amax(y0 - yF1)
-        ym = np.amax(y0)
-        ddy = dy / ym
-        s_re_max = np.amax(s_re)
-        s_im_max = np.amax(s_im)
-        print(f"Відносне відхилення оцінки всієї моделі y(t): {ddy:0.5f} ({ddy * 100:0.2f}%)")
-        print(f"максимум дійсної частини {s_re_max:0.5f}; максимум уявної частини {s_im_max:0.5f}")
-        print(f"співвідношення уявної частини до дійсної {s_im_max / s_re_max:0.5f}")
-
-        cgk = deriv_antideriv(yF1, t, 2)
-        N1 = len(cgk)
-        tr = yF1[:N1] - cgk
-
-        dp = cgk - p[:N1]
-        ddp = np.amax(dp) / np.amax(y0)
-        dtr = tr - g[:N1]
-        ddtr = np.amax(dtr) / np.amax(y0)
-        print(f"Відносне відхилення КГК: {ddp:0.5f} ({ddp * 100:0.2f}%) "
-              f"Відносне відхилення тренду: {ddtr:0.5f} ({ddtr * 100:0.2f}%)")
-
-        nt1 = int(0.25 * N)
-        nf1 = 2
-        nf2 = 60
-
-        GR_Variant = 1
-
-        plt.figure()
-        plt.rc('font', size=9)
-        plt.rcParams['font.family'] = 'Times New Roman'
-        if GR_Variant == 1:
-            plt.subplot(3, 1, 1)
-            plt.plot(t2[:nt1], y2[:nt1], 'g-', linewidth=0.5,
-                     label='y(t) = y0(t) + ξ(t), noise_level =' + str(noise_level))
-            plt.plot(t[:nt1], y0[:nt1], 'b-', linewidth=1.75, label='модель без шуму y0(t)')
-            plt.grid(True)
-            plt.legend()
-            plt.title('Графік сигналу з різним рівнем шуму')
-            plt.xlabel('Час, с')
-            plt.ylabel('Амплітуда')
-
-            plt.subplot(3, 1, 2)
-            plt.plot(f_ind[:NN - 3], s_re[:-3], 'b-', linewidth=1.0, label='дійна частина')
-            plt.plot(f_ind[:NN - 3], s_im[:-3], 'r--', linewidth=1.0, label='уявна частина')
-            plt.xlim(0, 50)
-            plt.grid(True)
-            plt.legend()
-            plt.title('Амплітудний спектр сигналу')
-            plt.xlabel('Частота, Гц')
-            plt.ylabel('Амплітуда')
-            plt.text(30, 0.5, f'noise_level = {noise_level}', fontsize=8, verticalalignment='bottom')
-
-            plt.subplot(3, 1, 3)
-            plt.plot(t2[:len(f_ind)], y0[:len(f_ind)], 'g--', linewidth=1.25,
-                     label='ідеальна модель без шуму y0(t)=g(t)+p(t)')
-            plt.plot(t2[:len(f_ind)], yF1[:len(f_ind)], 'r-', linewidth=1.0, label='оцінка всієї моделі yF(t)')
-            plt.grid(True)
-            plt.legend()
-            plt.title('Порівняння ідеальної моделі та оцінки')
-            plt.xlabel('Час, с')
-            plt.ylabel('Амплітуда')
-
-        else:
-            plt.subplot(3, 1, 1)
-            plt.plot(t2[:len(f_ind)], y0[:len(f_ind)], 'g--', linewidth=1.25,
-                     label='ідеальна модель без шуму y0(t)=g(t)+p(t), noise_level =' + str(noise_level))
-            plt.plot(t2[:len(f_ind)], yF1[:len(f_ind)], 'b-', linewidth=1.5,
-                     label='оцінка моделі з шумом y0*(t)=g*(t)+p*(t)')
-            plt.grid(True)
-            plt.legend()
-            plt.title('Графік ідеальної моделі та оцінки моделі з шумом')
-            plt.xlabel('Час, с')
-            plt.ylabel('Амплітуда')
-
-            plt.subplot(3, 1, 2)
-            plt.plot(t[:N1], p[:N1], 'g--', linewidth=1.25, label='ідеальна модель КГК р(t)')
-            plt.plot(t[:N1], cgk[:N1], 'b-', linewidth=1.5, label='оцінка моделі КГК p*(t)')
-            plt.grid(True)
-            plt.legend()
-            plt.title('Графік ідеальної моделі КГК та оцінки')
-            plt.xlabel('Час, с')
-            plt.ylabel('Амплітуда')
-
-            plt.subplot(3, 1, 3)
-            plt.plot(t[:N1], g[:N1], 'g--', linewidth=1.25, label='ідеальна модель тренду g(t)')
-            plt.plot(t[:N1], tr[:N1], 'b-', linewidth=1.5, label='оцінка моделі тренду tr(t)')
-            plt.grid(True)
-            plt.legend()
-            plt.title('Графік ідеальної моделі тренду та оцінки')
-            plt.xlabel('Час, с')
-            plt.ylabel('Амплітуда')
-
-        plt.tight_layout()
-        plt.show()
-
-
-
+    fig, ax = plt.subplots(figsize=(8.5, 4.3))
+    for col, c, mk in (("δ моделі", dm.C_BLUE, "o"), ("δ КГК", dm.C_ORANGE, "s"), ("δ тренду", dm.C_AQUA, "^")):
+        ax.loglog(df["noise_level"], df[col], marker=mk, color=c, label=col)
+    ax.axhline(THRESHOLD, color=dm.C_RED, ls="--", lw=1.2, label="Поріг 20%")
+    if nl_star:
+        ax.axvline(nl_star, color=dm.INK_2, ls=":", lw=1.2)
+        ax.annotate(f"noise_level* = {nl_star:g}", (nl_star, THRESHOLD), xytext=(6, -16),
+                    textcoords="offset points", fontsize=8.5, color=dm.INK)
+    ax.set_xlabel("noise_level")
+    ax.set_ylabel("Відносне відхилення (max)")
+    ax.set_title("Точність оцінок залежно від рівня шуму")
+    ax.legend()
+    dm.save_fig(fig, IMG / "4_1_deviation_vs_noise.png")

@@ -1,135 +1,84 @@
+"""
+Завдання 3.4 (підвищеної складності) — додаткова режекторна фільтрація у просторі ДПФ
+між частотами f0…f1 та f1…f2 (рис. 3.13) поверх ФНЧ+ФВЧ із Завдання 3.2.
+Смуга режекції: (f_k + w, f_(k+1) − w), де w — напівширина «вікна» навколо гармоніки.
+Досліджується вплив w та порівняння з результатом Завдання 3.2.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
-from scipy.signal import butter, lfilter, ellip
+import dm_library as dm
+from signal_model import make_signal, deviation, SAMPLES_PER_SECOND
 
+GN, SN = dm.GN, dm.SN
+IMG = dm.out_dir(__file__, "images")
+RES = dm.out_dir(__file__, "results")
+FS = SAMPLES_PER_SECOND
+KOEF_NOISE = 5
+WINDOWS = [0.5, 1, 2, 3, 5, 10, 20]
 
-def butter_lowpass(cutoff, fs, order=5):
-    nyquist = 0.5 * fs
-    normal_cutoff = cutoff / nyquist
-    b, a = butter(order, normal_cutoff, btype='low', analog=False)
-    return b, a
+if __name__ == "__main__":
+    print("------------------\nЗавдання 3.4\n------------------")
+    t, y, y_noise, A, F, noise_level = make_signal(GN, SN, KOEF_NOISE)
+    f_hf = F[0] * 0.95
+    f_lf = F[2] * 1.05  # оптимум ФНЧ із Завдання 3.2
 
+    y_base = dm.fft_band_filter(y_noise, FS, f_low=f_hf, f_high=f_lf)
+    s_base, d_base = deviation(y, y_base, y_noise)
+    print(f"Без режекторів (3.2): σ = {s_base:.4e}, δy = {d_base:.4e}")
 
-def butter_bandstop(lowcut, highcut, fs, order=4):
-    nyquist = 0.5 * fs
-    low = lowcut / nyquist
-    high = highcut / nyquist
-    b, a = ellip(order, 1, 40, [low, high], btype='bandstop', analog=False)
-    return b, a
+    rows = [{"w, Гц": "—", "смуги режекції, Гц": "немає (ФНЧ+ФВЧ, 3.2)", "σ[Δy]": s_base,
+             "δy": d_base, "виграш, разів": 1.0}]
+    results = {}
+    for w in WINDOWS:
+        notches = [(F[0] + w, F[1] - w), (F[1] + w, F[2] - w)]
+        y_est = dm.fft_band_filter(y_noise, FS, f_low=f_hf, f_high=f_lf, notches=notches)
+        s, d = deviation(y, y_est, y_noise)
+        results[w] = (y_est, notches, s)
+        rows.append({"w, Гц": w,
+                     "смуги режекції, Гц": "; ".join(f"{a:.1f}–{b:.1f}" for a, b in notches),
+                     "σ[Δy]": s, "δy": d, "виграш, разів": s_base / s})
+        print(f"w = {w:>4} Гц: σ = {s:.4e}, δy = {d:.4e}, виграш {s_base / s:.2f}×")
+    df = pd.DataFrame(rows)
+    dm.save_table(df, RES / "table_3_4")
 
+    w_best = min(results, key=lambda k: results[k][2])
+    y_best, notches, _ = results[w_best]
+    f = np.fft.rfftfreq(len(y), 1 / FS)
+    band = (f >= 230) & (f <= 430)
+    s_in = np.abs(np.fft.rfft(y_noise)) / len(y)
+    s_out = np.abs(np.fft.rfft(y_best)) / len(y)
 
-def butter_lowpass_filter(data, cutoff, fs, order=5):
-    b, a = butter_lowpass(cutoff, fs, order=order)
-    y = lfilter(b, a, data)
-    return y
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7))
+    ax1.plot(f[band], s_in[band], color=dm.C_NOISE, lw=0.9, label="|S(f)| сигнал + шум")
+    ax1.plot(f[band], s_out[band], color=dm.C_VIOLET, lw=1.2, label="|S(f)| після фільтрації")
+    for a, b in notches:
+        ax1.axvspan(a, b, color=dm.C_RED, alpha=0.10)
+    ax1.axvspan(0, 0, color=dm.C_RED, alpha=0.10, label=f"Режекторні смуги (w = {w_best} Гц)")
+    ax1.set_xlim(230, 430)
+    ax1.set_xlabel("f, Гц")
+    ax1.set_title("Спектр: ФНЧ + ФВЧ + режекторні фільтри")
+    ax1.legend(loc="upper right")
+    n = int(0.03 * FS)
+    ax2.plot(t[:n], y[:n], color=dm.C_BLUE, lw=1.8, label="Сигнал без шуму")
+    ax2.plot(t[:n], y_base[:n], color=dm.C_YELLOW, lw=1, label="ФНЧ+ФВЧ (3.2)")
+    ax2.plot(t[:n], y_best[:n], color=dm.C_ORANGE, lw=1.2, ls="--", label="ФНЧ+ФВЧ+режектори (3.4)")
+    ax2.set_xlabel("t, с")
+    ax2.set_ylabel("y(t)")
+    ax2.legend(loc="upper right")
+    dm.save_fig(fig, IMG / "3_4_notch_best.png")
 
-
-def butter_bandstop_filter(data, lowcut, highcut, fs, order=4):
-    b, a = butter_bandstop(lowcut, highcut, fs, order=order)
-    y = lfilter(b, a, data)
-    return y
-
-
-if __name__ == '__main__':
-    print('------------------\nЗавдання 3.4\n------------------')
-    SAMPLES_PER_SECOND = 40000
-    SECONDS = 1
-    NS = int(SAMPLES_PER_SECOND * SECONDS)
-
-    GN = 2
-    SN = 16
-
-    Fnotes = np.array([260.0, 330.0, 392.0])
-    A = 20 - GN
-    Fnotes[0] = Fnotes[0] + (10 + SN) * 0.15
-    Fnotes[1] = Fnotes[1] + (15 + SN) * 0.1
-    Fnotes[2] = Fnotes[2] + (35 - SN) * 0.2
-    print('Розрахунок параметрів завдання:')
-    print(f"Амплітуда А = {A:5f}")
-    print(f"Частоти  F0 = {Fnotes[0]}  F1 = {Fnotes[1]}   F2 = {Fnotes[2]}")
-
-    t = np.linspace(0, SECONDS, NS, endpoint=False)
-    y = A * (np.cos(2 * np.pi * Fnotes[0] * t) + np.cos(2 * np.pi * Fnotes[1] * t) + np.cos(2 * np.pi * Fnotes[2] * t))
-
-    koef_noise = 5
-    noise_level = A * koef_noise
-    print(f"\nКоефіцієнт шуму {koef_noise} ;  рівень шуму = {noise_level}")
-
-    np.random.seed(78363 + GN)
-    noise = np.random.uniform(-noise_level, noise_level, NS)
-    y_noise = y + noise
-
-    delta_freqs = np.arange(0.05, 0.51, 0.05)
-    cutoff_freqs = [395.8 * (1 + delta) for delta in delta_freqs]
-
-    deviations = []
-    relative_errors = []
-
-    for delta, cutoff in zip(delta_freqs, cutoff_freqs):
-        y_lowpass_filtered = butter_lowpass_filter(y_noise, cutoff, SAMPLES_PER_SECOND)
-
-        lowcut = Fnotes[0]
-        highcut = Fnotes[1]
-        y_bandstop_filtered = butter_bandstop_filter(y_lowpass_filtered, lowcut, highcut, SAMPLES_PER_SECOND)
-
-        deviation = np.mean(np.abs(y_bandstop_filtered - y))
-        deviations.append(deviation)
-
-        relative_error = (deviation / np.mean(np.abs(y))) * 100
-        relative_errors.append(relative_error)
-
-        print(
-            f"∆f = {delta}   F_LF = {cutoff:5f}   СКВ похибки оцінки = {deviation:5f}   Значення відносної похибки = {relative_error:5f}")
-
-        plt.figure()
-        plt.rc('font', size=9)
-        plt.rcParams['font.family'] = 'Times New Roman'
-
-        plt.subplot(2, 1, 1)
-        plt.plot(t, y_noise, 'g', linewidth=0.4, label='Сигнал + шум')
-        plt.plot(t, y_bandstop_filtered, 'r', linewidth=1.5, label=f'Режекторний фільтр (F0-F1)')
-        plt.ylabel('Амплітуда коливань y(t)')
-        plt.legend()
-        plt.grid(True)
-
-        plt.subplot(2, 1, 2)
-        plt.plot(deviations, 'b', linewidth=1.0, label='СКВ похибки оцінки')
-        plt.xlabel('Індекс зрізу')
-        plt.ylabel('СКВ похибки оцінки')
-        plt.legend()
-        plt.grid(True)
-        plt.show()
-
-    optimal_idx = np.argmin(deviations)
-    optimal_delta = delta_freqs[optimal_idx]
-    optimal_cutoff = cutoff_freqs[optimal_idx]
-    optimal_deviation = deviations[optimal_idx]
-    optimal_relative_error = relative_errors[optimal_idx]
-
-    print(f"\nОптимальне значення:")
-    print(
-        f"∆f* = {optimal_delta}   F_LF* = {optimal_cutoff:5f}   СКВ похибки оцінки* = {optimal_deviation:5f}   Значення відносної похибки* = {optimal_relative_error:5f}")
-
-    optimal_lowpass_filtered = butter_lowpass_filter(y_noise, optimal_cutoff, SAMPLES_PER_SECOND)
-    optimal_bandstop_filtered = butter_bandstop_filter(optimal_lowpass_filtered, Fnotes[0], Fnotes[1],
-                                                       SAMPLES_PER_SECOND)
-
-    plt.figure()
-    plt.rc('font', size=9)
-    plt.rcParams['font.family'] = 'Times New Roman'
-
-    plt.subplot(2, 1, 1)
-    plt.plot(t, y_noise, 'g', linewidth=0.4, label='Сигнал + шум')
-    plt.plot(t, optimal_bandstop_filtered, 'b', linewidth=1.5, label=f'Оптимальний режекторний фільтр')
-    plt.ylabel('Амплітуда коливань y(t)')
-    plt.legend()
-    plt.grid(True)
-
-    plt.subplot(2, 1, 2)
-    plt.plot(t, y, 'r', linewidth=1.5, label='Ідеальний сигнал')
-    plt.plot(t, optimal_bandstop_filtered, 'b', linewidth=1.5, label=f'Оптимальний режекторний фільтр')
-    plt.xlabel('Час, с')
-    plt.ylabel('Амплітуда коливань y(t)')
-    plt.legend()
-    plt.grid(True)
-    plt.show()
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.semilogx(WINDOWS, [results[w][2] for w in WINDOWS], "o-", color=dm.C_ORANGE,
+                label="З режекторами (3.4)")
+    ax.axhline(s_base, color=dm.C_BLUE, ls="--", label="Тільки ФНЧ+ФВЧ (3.2)")
+    ax.set_xlabel("Напівширина вікна навколо гармоніки w, Гц")
+    ax.set_ylabel("σ[Δy]")
+    ax.set_title("Ефект режекторної фільтрації")
+    ax.legend()
+    dm.save_fig(fig, IMG / "3_4_window_effect.png")
