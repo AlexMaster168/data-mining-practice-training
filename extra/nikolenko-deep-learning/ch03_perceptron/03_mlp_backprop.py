@@ -1,7 +1,8 @@
 """
 Глава 3.5. Глибокі мережі: багатошаровий перцептрон і алгоритм зворотного поширення помилки — з нуля на NumPy.
   * XOR, «два місяці», «концентричні кола»: межі рішень залежно від кількості прихованих нейронів;
-  * перевірка аналітичного градієнта (backprop) скінченними різницями.
+  * перевірка аналітичного градієнта (backprop) скінченними різницями;
+  * XOR з 2 прихованими нейронами: розв'язний, але має локальні мінімуми — частка успішних запусків з 50 ініціалізацій.
 """
 import sys
 from pathlib import Path
@@ -112,7 +113,7 @@ if __name__ == "__main__":
     for r, (name, (X, y)) in enumerate(data.items()):
         X = (X - X.mean(0)) / X.std(0)
         for c, h in enumerate(hidden):
-            m = MLP([2, 1] if h == 0 else [2, h, 1], seed=c)
+            m = MLP([2, 1] if h == 0 else [2, h, 1], seed=0)
             hist = m.fit(X, y, lr=0.5, epochs=4000)
             acc = boundary(axes[r, c], m, X, y, f"{name}: " + ("без прихованого шару" if h == 0 else f"{h} прихованих"))
             rows.append({"дані": name, "прихованих нейронів": h, "точність": acc, "фінальна втрата": hist[-1]})
@@ -120,4 +121,33 @@ if __name__ == "__main__":
     df = pd.DataFrame(rows)
     T.table(df, "accuracy", ".3f")
     T.log(df.to_string(index=False))
+
+    # XOR: скільки випадкових ініціалізацій приводять до розв'язку
+    X, y = data["XOR"]
+    X = (X - X.mean(0)) / X.std(0)
+    restarts, runs = [], {}
+    for h in (2, 3, 4):
+        for seed in range(50):
+            m = MLP([2, h, 1], seed=seed)
+            hist = m.fit(X, y, lr=0.5, epochs=4000)
+            acc = np.mean((m.forward(X) > 0.5) == y)
+            restarts.append({"прихованих нейронів": h, "seed": seed, "точність": acc, "фінальна втрата": hist[-1]})
+            runs.setdefault((h, acc == 1.0), (m, hist))
+    rs = pd.DataFrame(restarts)
+    summ = rs.groupby("прихованих нейронів").agg(
+        **{"частка розв'язаних (точність 100%)": ("точність", lambda a: np.mean(a == 1.0)),
+           "медіанна фінальна втрата": ("фінальна втрата", "median")}).reset_index()
+    T.table(summ, "xor_restarts", ".3f")
+    T.log("XOR, 50 ініціалізацій:" + chr(10) + summ.to_string(index=False))
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4.3))
+    axes[0].bar(summ["прихованих нейронів"].astype(str), summ["частка розв'язаних (точність 100%)"], color=C.BLUE)
+    axes[0].set_xlabel("прихованих нейронів")
+    axes[0].set_ylabel("частка розв'язаних запусків")
+    axes[0].set_title("XOR: 50 випадкових ініціалізацій")
+    axes[0].set_ylim(0, 1.05)
+    axes[0].grid(axis="x", visible=False)
+    for ax, ok in zip(axes[1:], (True, False)):
+        if (2, ok) in runs:
+            boundary(ax, runs[(2, ok)][0], X, y, "2 прихованих: " + ("розв'язок" if ok else "локальний мінімум"))
+    T.save(fig, "xor_restarts")
     T.close()

@@ -9,7 +9,7 @@
 | Варіант | **GN = 2** (номер групи), **SN = 16** (номер у списку) |
 | Мова | Python 3.10+ (перевірено на 3.14) |
 | Бібліотеки | NumPy, SciPy, pandas, Matplotlib, scikit-learn, seaborn |
-| Спільна бібліотека | [`dm_library.py`](dm_library.py) — функції з Додатку А посібника (векторизовані, з виправленими помилками) |
+| Спільна бібліотека | [`dm_library.py`](coursework/dm_library.py) — функції з Додатку А посібника (векторизовані, з виправленими помилками) |
 
 <a id="toc"></a>
 ## Зміст
@@ -48,12 +48,12 @@
 ```bash
 pip install -r requirements.txt
 
-python run_all.py          # усі 20 завдань: перегенерувати графіки та таблиці
-python run_all.py 3 6      # лише розділи 3 і 6
-python run_all.py kp1 kp2  # лише курсовий проект (частини 1 і 2)
-python "4-section/1,3-task/main.py"   # одне завдання
+python coursework/run_all.py          # усі завдання: перегенерувати графіки та таблиці
+python coursework/run_all.py 3 6      # лише розділи 3 і 6
+python coursework/run_all.py kp1 kp2  # лише курсовий проект, частини 1 і 2 (scikit-learn & pandas)
+python "coursework/4-section/1,3-task/main.py"   # одне завдання
 
-python 6-section/datasets/download_coingecko.py   # оновити dataset криптовалют
+python coursework/6-section/datasets/download_coingecko.py   # оновити dataset криптовалют
 ```
 
 Кожен скрипт зберігає графіки у `images/`, а таблиці — у `results/` (CSV для обробки та `.md` для звіту)
@@ -65,25 +65,28 @@ python 6-section/datasets/download_coingecko.py   # оновити dataset кр�
 ## Структура репозиторію
 
 ```
-dm_library.py              спільна бібліотека (Додаток А) + стиль графіків
-run_all.py                 запуск усіх завдань
-1-section/ … 8-section/    розділи посібника
-  └─ N-task/
-       ├─ main.py          розв'язок
-       ├─ images/          графіки
-       └─ results/         таблиці, протоколи
-3-section/signal_model.py  спільна модель сигналу (Лістинг 3.6)
-4-section/avia_pass_comma.csv
-5-section/corr_experiment.py  Алгоритм 5.4 (спільний для 5.1 і 5.2)
-6-section/crypto.py        зчитування dataset, кореляційні матриці
-6-section/datasets/
-  ├─ crypto_coins/         свіжі дані CoinGecko (28.11.2025 – 27.11.2026)
-  ├─ crypto_coins_2024/    знімок dataset посібника (до 31.03.2024)
-  └─ download_coingecko.py
-8-section/kmeans_common.py K-Means, лікоть, силует, графіки
-scikit-learn&pandas/
-  ├─ 1-section/             курсовий проект, частина 1 (pandas)
-  └─ 4-section(official 2)/  курсовий проект, частина 2 (scikit-learn)
+coursework/                   курсова робота: усе, що за посібником і завданнями КП
+  dm_library.py              спільна бібліотека (Додаток А) + стиль графіків
+  run_all.py                 запуск усіх завдань
+  1-section/ … 8-section/    розділи посібника
+    └─ N-task/
+         ├─ main.py          розв'язок
+         ├─ images/          графіки
+         └─ results/         таблиці, протоколи
+  3-section/signal_model.py  спільна модель сигналу (Лістинг 3.6)
+  4-section/avia_pass_comma.csv
+  5-section/corr_experiment.py  Алгоритм 5.4 (спільний для 5.1 і 5.2)
+  6-section/crypto.py        зчитування dataset, кореляційні матриці
+  6-section/datasets/
+    ├─ crypto_coins/         свіжі дані CoinGecko (28.11.2025 – 27.11.2026)
+    ├─ crypto_coins_2024/    знімок dataset посібника (до 31.03.2024)
+    └─ download_coingecko.py
+  8-section/kmeans_common.py K-Means, лікоть, силует, графіки
+  scikit-learn&pandas/
+    ├─ 1-section/              курсовий проект, частина 1 (pandas)
+    └─ 4-section(official 2)/   курсовий проект, частина 2 (scikit-learn)
+extra/                       додаткові матеріали: книга Николенка та статті (окремо від курсової)
+requirements.txt
 ```
 
 [↑ До змісту](#toc)
@@ -127,7 +130,7 @@ scikit-learn&pandas/
 
 **Умова.** `y = a₀ + a₁t + a₂t²`, `t = 1…100`; `a₀ = 10 + 2·GN = 14`, `a₁ = 0.01 + 0.002·SN = 0.042`,
 `a₂ = 0.005 + 0.0001·SN = 0.0066`; `noise_level = 0.1, 0.25, 0.5, 1.0`.
-**Код:** [`1-section/1-task/main.py`](1-section/1-task/main.py)
+**Код:** [`1-section/1-task/main.py`](coursework/1-section/1-task/main.py)
 
 | noise_level | σ | a₀* | a₁* | a₂* | δa₀ | δa₁ | δa₂ | σ[Δy] |
 |---|---|---|---|---|---|---|---|---|
@@ -136,8 +139,8 @@ scikit-learn&pandas/
 | 0.5 | 14.03 | 12.66 | 0.1833 | 0.00513 | 0.096 | 3.365 | 0.223 | 1.120 |
 | 1.0 | 28.07 | 11.32 | 0.3246 | 0.00365 | 0.192 | 6.729 | 0.447 | 2.241 |
 
-![1.1](1-section/1-task/images/1_1_mnk_poly2.png)
-![1.1 похибки](1-section/1-task/images/1_1_coef_errors.png)
+![1.1](coursework/1-section/1-task/images/1_1_mnk_poly2.png)
+![1.1 похибки](coursework/1-section/1-task/images/1_1_coef_errors.png)
 
 **Висновки.**
 - Ідентифікована крива майже збігається з ідеальною навіть при `noise_level = 1` (СКВ відхилення 2.24 при σ шуму 28) — МНК «усереднює» шум.
@@ -153,7 +156,7 @@ scikit-learn&pandas/
 `σ = noise_level·|max|y| − a| / 3`, `noise_level = 0.1…0.25`.
 **Метод.** Алгоритм 1.1: `a = y(0) − 1`, далі `z = ln(y − a) = b·t` і МНК-оцінка `b = Σz t / Σt²`.
 Одна зашумлена точка `y(0)` дає грубу оцінку `a`, тому `y(0)` оцінюється МНК-прямою по перших 5 точках.
-**Код:** [`1-section/2-task/main.py`](1-section/2-task/main.py)
+**Код:** [`1-section/2-task/main.py`](coursework/1-section/2-task/main.py)
 
 | noise_level | σ | a* | b* | δa | δb | σ[Δy] |
 |---|---|---|---|---|---|---|
@@ -162,7 +165,7 @@ scikit-learn&pandas/
 | 0.20 | 0.270 | 70.25 | 0.01234 | 0.0035 | 0.118 | 0.176 |
 | 0.25 | 0.338 | 70.31 | 0.01180 | 0.0044 | 0.157 | 0.228 |
 
-![1.2](1-section/2-task/images/1_2_exp_model.png)
+![1.2](coursework/1-section/2-task/images/1_2_exp_model.png)
 
 **Висновки.** `a` оцінюється дуже точно (< 0.5%), а `b` — з похибкою 5–16%: похибка `a` після логарифмування
 `ln(y − a)` сильно спотворює точки на початку, де `y − a ≈ 1`. Алгоритм простий і не потребує ітераційної оптимізації,
@@ -174,7 +177,7 @@ scikit-learn&pandas/
 ### Завдання 1.3 — метод середнього (підвищеної складності)
 
 **Метод.** Вибірка ділиться на `K = 3` частини по `N₁ = 33` точки, у кожній — середні `t_k,mid`, `y_k,mid` (1.16), далі система (1.18) розв'язується `scipy.linalg.solve`.
-**Код:** [`1-section/3-task/main.py`](1-section/3-task/main.py)
+**Код:** [`1-section/3-task/main.py`](coursework/1-section/3-task/main.py)
 
 | noise_level | σ[Δy] МНК | σ[Δy] МС | δa₁ МНК | δa₁ МС |
 |---|---|---|---|---|
@@ -183,8 +186,8 @@ scikit-learn&pandas/
 | 0.5 | 1.120 | 1.675 | 3.36 | 5.25 |
 | 1.0 | 2.241 | 3.351 | 6.73 | 10.51 |
 
-![1.3](1-section/3-task/images/1_3_lsm_vs_average.png)
-![1.3 СКВ](1-section/3-task/images/1_3_std_compare.png)
+![1.3](coursework/1-section/3-task/images/1_3_lsm_vs_average.png)
+![1.3 СКВ](coursework/1-section/3-task/images/1_3_std_compare.png)
 
 **Висновки.** Метод середнього стабільно гірший за МНК приблизно в 1.5 раза за СКВ відхилення: він використовує лише
 3 агреговані точки замість 100 рівнянь. Його переваги — добра обумовленість системи (ступені `t_mid` «природні»)
@@ -206,21 +209,21 @@ scikit-learn&pandas/
 
 **Умова.** `a = [10 + 0.05·SN, 1 + 0.1·SN, 0.2 + 0.01·GN, 0.5] = [10.8, 2.6, 0.22, 0.5]`; моделі — поліноми 0…3 ступеня;
 `σ = noise_level`, 12 рівнів від 0 до 100.
-**Код:** [`2-section/1-task/main.py`](2-section/1-task/main.py) · повна таблиця: [`results/table_2_1.md`](2-section/1-task/results/table_2_1.md)
+**Код:** [`2-section/1-task/main.py`](coursework/2-section/1-task/main.py) · повна таблиця: [`results/table_2_1.md`](coursework/2-section/1-task/results/table_2_1.md)
 
 | σ шуму | 0 … 0.03 | 0.1 | 0.3 | 1 | 3 | 10 | 30 | 100 |
 |---|---|---|---|---|---|---|---|---|
 | оптимальний ступінь | **3** (вірно) | 2 | 2 | 1 | 1 | 1 | 0 | 0 |
 | СКВ прогнозу | ≈ σ | 0.117 | 0.347 | 1.15 | 3.45 | 11.5 | 34.4 | 114.8 |
 
-![2.1 σ=3](2-section/1-task/images/2_1_forecast_sigma_3.png)
-![2.1 підсумок](2-section/1-task/images/2_1_summary.png)
+![2.1 σ=3](coursework/2-section/1-task/images/2_1_forecast_sigma_3.png)
+![2.1 підсумок](coursework/2-section/1-task/images/2_1_summary.png)
 
 <details><summary>Графіки для σ = 0.03, 0.3, 100</summary>
 
-![](2-section/1-task/images/2_1_forecast_sigma_0.03.png)
-![](2-section/1-task/images/2_1_forecast_sigma_0.3.png)
-![](2-section/1-task/images/2_1_forecast_sigma_100.png)
+![](coursework/2-section/1-task/images/2_1_forecast_sigma_0.03.png)
+![](coursework/2-section/1-task/images/2_1_forecast_sigma_0.3.png)
+![](coursework/2-section/1-task/images/2_1_forecast_sigma_100.png)
 </details>
 
 **Висновки** (збігаються з висновками посібника для варіанта 5/30):
@@ -236,7 +239,7 @@ scikit-learn&pandas/
 
 **Умова.** «Справжня» модель №9 за табл. 2.3: `y = a₀ + a₃t³ = 10.8 + 0.5t³`; перебір усіх 15 структур (Алгоритм 2.4)
 на прорідженій МНК-матриці (`get_part_matrix_LSM`).
-**Код:** [`2-section/2-task/main.py`](2-section/2-task/main.py)
+**Код:** [`2-section/2-task/main.py`](coursework/2-section/2-task/main.py)
 
 | σ шуму | повний перебір | суцільні (як у 2.1) | відхилення від ідеалу: повний / суцільні |
 |---|---|---|---|
@@ -245,8 +248,8 @@ scikit-learn&pandas/
 | 0.1 | №11 | №7 | **1.5e-3 / 6.5e-3** — у 4.5 раза краще |
 | 0.3 … 100 | №7 → №3 → №1 | ті самі | однаково |
 
-![2.2](2-section/2-task/images/2_2_forecast_sigma_3.png)
-![2.2 стійкість](2-section/2-task/images/2_2_stability.png)
+![2.2](coursework/2-section/2-task/images/2_2_forecast_sigma_3.png)
+![2.2 стійкість](coursework/2-section/2-task/images/2_2_stability.png)
 
 **Висновки.** Відповідь на головне питання — **ні, не принципово**. Повний перебір знаходить справжню розріджену
 структуру лише без шуму; вже при σ = 0.001 до моделі «прилипає» зайвий член `a₁t`, бо на інтервалі `t ∈ [0, 0.92]`
@@ -262,7 +265,7 @@ scikit-learn&pandas/
 
 Модель (Лістинг 3.6): `y(t) = A·[cos 2πf₀t + cos 2πf₁t + cos 2πf₂t]`, `A = 20 − GN = 18`,
 `f₀ = 263.9`, `f₁ = 333.1`, `f₂ = 395.8` Гц; 40 000 відліків за 1 с; рівномірний шум `±A·koef_noise`, seed `78363 + GN`.
-Спільний код моделі: [`3-section/signal_model.py`](3-section/signal_model.py).
+Спільний код моделі: [`3-section/signal_model.py`](coursework/3-section/signal_model.py).
 
 <a id="t3-1"></a>
 ### Завдання 3.1 — пошук прихованих періодичностей
@@ -270,7 +273,7 @@ scikit-learn&pandas/
 **Метод.** Амплітудний спектр `|ДПФ|/N` у смузі 20…1000 Гц для `koef_noise = 15…60`. Крім візуальної оцінки, введено
 об'єктивний критерій — **відношення пік/шум (ВПШ)**: найменший із трьох піків, поділений на найбільший викид шуму поза ними.
 ВПШ > 1 означає, що всі три гармоніки вищі за будь-який шумовий пік. Дослідження продовжено до `koef_noise = 150`.
-**Код:** [`3-section/1-task/main.py`](3-section/1-task/main.py)
+**Код:** [`3-section/1-task/main.py`](coursework/3-section/1-task/main.py)
 
 | koef_noise | 15 | 20 | 30 | 40 | 50 | 55 | 60 | 65 | **70** | 80 | 100 | 150 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -278,14 +281,14 @@ scikit-learn&pandas/
 | ВПШ | 3.84 | 2.94 | 2.03 | 1.56 | 1.28 | 1.18 | 1.10 | 1.02 | **0.97** | 0.87 | 0.73 | 0.56 |
 | піки видно | так | так | так | так | так | на межі | на межі | на межі | **ні** | ні | ні | ні |
 
-![3.1 koef 15](3-section/1-task/images/3_1_koef_15.png)
-![3.1 koef 70](3-section/1-task/images/3_1_koef_lost.png)
-![3.1 ВПШ](3-section/1-task/images/3_1_peak_to_noise.png)
+![3.1 koef 15](coursework/3-section/1-task/images/3_1_koef_15.png)
+![3.1 koef 70](coursework/3-section/1-task/images/3_1_koef_lost.png)
+![3.1 ВПШ](coursework/3-section/1-task/images/3_1_peak_to_noise.png)
 
 <details><summary>Галерея спектрів для всіх koef_noise = 15…60</summary>
 
-![](3-section/1-task/images/3_1_spectra_gallery.png)
-![](3-section/1-task/images/3_1_koef_60.png)
+![](coursework/3-section/1-task/images/3_1_spectra_gallery.png)
+![](coursework/3-section/1-task/images/3_1_koef_60.png)
 </details>
 
 **Висновки.**
@@ -302,7 +305,7 @@ scikit-learn&pandas/
 
 **Метод.** Лістинг 3.4 (через `rfft`): обнулення спектра вище `F_LF = f₂(1 + Δf)` та нижче `F_HF = 0.95·f₀ = 250.7` Гц;
 `koef_noise = 5` (noise_level = 90). Якість — Алгоритм 3.2: `σ[Δy]` і `δy = σ[Δy] / max|y_noise|`.
-**Код:** [`3-section/2-3-task/main.py`](3-section/2-3-task/main.py)
+**Код:** [`3-section/2-3-task/main.py`](coursework/3-section/2-3-task/main.py)
 
 | Δf | 0.05 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 | 0.35 | 0.40 | 0.45 | 0.50 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -313,7 +316,7 @@ scikit-learn&pandas/
 **Протокол для оптимуму** `F_LF* = 415.59` Гц: `M[Δy] = −7.97e-03`, `D[Δy] = 22.31`, `σ[Δy] = 4.72`, `max|Δy| = 20.66`,
 `δy = 3.31e-02`. Без фільтрації `σ = 51.98` — фільтр зменшив похибку в **11 разів**.
 
-![3.2](3-section/2-3-task/images/3_2_best.png)
+![3.2](coursework/3-section/2-3-task/images/3_2_best.png)
 
 **Висновки.** Що вужча смуга пропускання, то менше шуму проходить: σ росте лінійно з шириною смуги.
 Оптимум — на межі сітки, `Δf* = 0.05`; ще вужча смуга почала б зрізати «розмиті» (частоти не кратні 1 Гц) піки сигналу.
@@ -326,8 +329,8 @@ scikit-learn&pandas/
 **Метод.** Смуговий фільтр Баттерворта 4-го порядку (`scipy.signal.butter`, SOS-форма) з двонаправленою фільтрацією
 `sosfiltfilt` (без фазового зсуву) за тих самих `F_HF`, `F_LF`.
 
-![3.2 vs 3.3](3-section/2-3-task/images/3_2_3_3_deviation_vs_cutoff.png)
-![3.3](3-section/2-3-task/images/3_3_butter_best.png)
+![3.2 vs 3.3](coursework/3-section/2-3-task/images/3_2_3_3_deviation_vs_cutoff.png)
+![3.3](coursework/3-section/2-3-task/images/3_3_butter_best.png)
 
 **Висновки.** Butterworth гірший за ДПФ-фільтр на 5–9% (найкраще `σ = 5.15` при `Δf = 0.10` проти 4.72):
 у нього пологий спад АЧХ, тож частина шуму поряд зі смугою проходить. Ідеальний «прямокутний» ДПФ-фільтр виграє,
@@ -340,15 +343,15 @@ scikit-learn&pandas/
 
 **Метод.** Поверх ФНЧ+ФВЧ (оптимум 3.2) обнуляються смуги між гармоніками `(f₀ + w, f₁ − w)` і `(f₁ + w, f₂ − w)` (рис. 3.13);
 досліджено напівширину вікна `w` навколо кожної гармоніки.
-**Код:** [`3-section/4-task/main.py`](3-section/4-task/main.py)
+**Код:** [`3-section/4-task/main.py`](coursework/3-section/4-task/main.py)
 
 | w, Гц | — (3.2) | 0.5 | 1 | 2 | **3** | 5 | 10 | 20 |
 |---|---|---|---|---|---|---|---|---|
 | σ[Δy] | 4.72 | 4.98 | 3.76 | 3.11 | **2.90** | 2.97 | 3.44 | 3.89 |
 | виграш | 1.00 | 0.95 | 1.26 | 1.52 | **1.63** | 1.59 | 1.37 | 1.21 |
 
-![3.4](3-section/4-task/images/3_4_notch_best.png)
-![3.4 вікно](3-section/4-task/images/3_4_window_effect.png)
+![3.4](coursework/3-section/4-task/images/3_4_notch_best.png)
+![3.4 вікно](coursework/3-section/4-task/images/3_4_window_effect.png)
 
 **Висновки.** Режекція зменшує похибку ще у **1.63 раза** (δy 3.3% → 2.0%). Є оптимальна ширина вікна `w ≈ 3` Гц:
 занадто вузьке (0.5 Гц) зрізає частину самої гармоніки (частоти не потрапляють точно у відліки ДПФ — спектральне
@@ -369,7 +372,7 @@ scikit-learn&pandas/
 Знайти `noise_level*`, при якому відносне відхилення оцінки моделі > 20%.
 **Метод** (Лістинг 4.4): доповнення до парної функції → `rfft` → ФНЧ 50 Гц → `irfft` → диференціювання–інтегрування
 (Алгоритм 4.3, n = 2). Завдання 4.3 — це автоматизація циклом і вивід графіків для `noise_level*` (у тому ж скрипті).
-**Код:** [`4-section/1,3-task/main.py`](4-section/1,3-task/main.py)
+**Код:** [`4-section/1,3-task/main.py`](coursework/4-section/1,3-task/main.py)
 
 | noise_level | 0.1 | 1 | 5 | 10 | **25** | 50 | 100 |
 |---|---|---|---|---|---|---|---|
@@ -380,12 +383,12 @@ scikit-learn&pandas/
 
 **`noise_level* = 25`.** Протокол: δ моделі = 2.144e-01, δ моделі (СКВ) = 6.93e-02, δ КГК = 2.06e-01, δ тренду = 1.28e-01.
 
-![4.1 noise*](4-section/1,3-task/images/4_1_noise_star.png)
-![4.1](4-section/1,3-task/images/4_1_deviation_vs_noise.png)
+![4.1 noise*](coursework/4-section/1,3-task/images/4_1_noise_star.png)
+![4.1](coursework/4-section/1,3-task/images/4_1_deviation_vs_noise.png)
 
 <details><summary>Декомпозиція при noise_level = 1</summary>
 
-![](4-section/1,3-task/images/4_1_noise_1.png)
+![](coursework/4-section/1,3-task/images/4_1_noise_1.png)
 </details>
 
 **Висновки.**
@@ -406,7 +409,7 @@ scikit-learn&pandas/
 ідентифікацією; оператор квазіперіоду `D` — масштабування КГК 11-го року за поліноміальними моделями розмаху та мінімуму коливань.
 **4.4 — точніший варіант:** тренд — ФНЧ 0.5 циклу/рік з доповненням до парної (КГК = результат ФВЧ),
 `D` — сезонний індекс «КГК/тренд», усереднений за 3 останні роки.
-**Код:** [`4-section/2,4-task/main.py`](4-section/2,4-task/main.py)
+**Код:** [`4-section/2,4-task/main.py`](coursework/4-section/2,4-task/main.py)
 
 | noise_level | 0 | 0.01 | 0.05 | 0.1 | 0.25 | **0.5** | 1 | 2.5 | 5 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -417,13 +420,13 @@ scikit-learn&pandas/
 
 **`noise_level* = 0.5`** для обох методів. Протокол (4.2): max|Δ| = 188.8 тис. пасажирів, δ max = 3.04e-01, δ СКВ = 1.70e-01.
 
-![4.2](4-section/2,4-task/images/4_2_noise_0.png)
-![4.2 vs 4.4](4-section/2,4-task/images/4_2_4_4_deviation_vs_noise.png)
+![4.2](coursework/4-section/2,4-task/images/4_2_noise_0.png)
+![4.2 vs 4.4](coursework/4-section/2,4-task/images/4_2_4_4_deviation_vs_noise.png)
 
 <details><summary>Графіки для noise_level* і для методу 4.4</summary>
 
-![](4-section/2,4-task/images/4_2_noise_star.png)
-![](4-section/2,4-task/images/4_4_noise_0.png)
+![](coursework/4-section/2,4-task/images/4_2_noise_star.png)
+![](coursework/4-section/2,4-task/images/4_4_noise_0.png)
 </details>
 
 **Висновки.**
@@ -442,35 +445,35 @@ scikit-learn&pandas/
 ## Розділ 5. Кореляційний аналіз
 
 **Алгоритм 5.4:** щоб отримати послідовність `Y` з кореляцією `R* = 1 − α` до `X`, у копії `X` перші `K = int(α·N)`
-елементів замінюються незалежними числами з тим самим законом розподілу. Спільний код: [`5-section/corr_experiment.py`](5-section/corr_experiment.py).
+елементів замінюються незалежними числами з тим самим законом розподілу. Спільний код: [`5-section/corr_experiment.py`](coursework/5-section/corr_experiment.py).
 
 <a id="t5-1"></a>
 ### Завдання 5.1 — рівномірні ПВЧ
 
 **Умова.** `X ~ U[−SN + GN, SN + GN] = U[−14, 18]`, `N = 100` і `100 000`, `α = 0…1` з кроком 0.01.
-**Код:** [`5-section/1-task/main.py`](5-section/1-task/main.py)
+**Код:** [`5-section/1-task/main.py`](coursework/5-section/1-task/main.py)
 
 | N | max \|R − (1 − α)\| | СКВ відхилення від теорії |
 |---|---|---|
 | 100 | 0.214 | 0.065 |
 | 100 000 | 0.005 | 0.002 |
 
-![5.1](5-section/1-task/images/5_1_corr_vs_alpha.png)
-![5.1 відхилення](5-section/1-task/images/5_1_deviation.png)
+![5.1](coursework/5-section/1-task/images/5_1_corr_vs_alpha.png)
+![5.1 відхилення](coursework/5-section/1-task/images/5_1_deviation.png)
 
 <a id="t5-2"></a>
 ### Завдання 5.2 — нормальні ПВЧ
 
 **Умова.** `X ~ N(M = SN = 16, σ = GN = 2)`, решта як у 5.1.
-**Код:** [`5-section/2-task/main.py`](5-section/2-task/main.py)
+**Код:** [`5-section/2-task/main.py`](coursework/5-section/2-task/main.py)
 
 | N | max \|R − (1 − α)\| | СКВ відхилення від теорії |
 |---|---|---|
 | 100 | 0.279 | 0.085 |
 | 100 000 | 0.009 | 0.003 |
 
-![5.2](5-section/2-task/images/5_2_corr_vs_alpha.png)
-![5.2 відхилення](5-section/2-task/images/5_2_deviation.png)
+![5.2](coursework/5-section/2-task/images/5_2_corr_vs_alpha.png)
+![5.2 відхилення](coursework/5-section/2-task/images/5_2_deviation.png)
 
 **Висновки (5.1, 5.2).**
 - Залежність (5.33) `R ≈ 1 − α` справджується тим точніше, чим більша вибірка: при N = 10⁵ відхилення < 1%, при N = 100 —
@@ -488,10 +491,10 @@ scikit-learn&pandas/
 **Метод.** Енергетична АКФ `R(τ) = ∫ s(t)s(t + τ)dt` чисельно (`np.correlate`) і аналітично:
 `R(τ)/R(0) = 1 − 1.5u² + 0.75u³` при `u = |τ|/T ≤ 1`, `0.25(2 − u)³` при `1 ≤ u ≤ 2`, 0 далі.
 Також нормована кореляційна функція за Алгоритмом 5.2 (кругова згортка) і 5.3 (ШПФ).
-**Код:** [`5-section/3-task/main.py`](5-section/3-task/main.py)
+**Код:** [`5-section/3-task/main.py`](coursework/5-section/3-task/main.py)
 
-![5.3](5-section/3-task/images/5_3_triangle_acf.png)
-![5.3 імпульси](5-section/3-task/images/5_3_pulses_compare.png)
+![5.3](coursework/5-section/3-task/images/5_3_triangle_acf.png)
+![5.3 імпульси](coursework/5-section/3-task/images/5_3_pulses_compare.png)
 
 **Висновки.** Чисельна АКФ збігається з аналітичною з точністю 4·10⁻⁵; Алгоритми 5.2 і 5.3 дають однаковий
 результат (розбіжність 10⁻¹⁵), але ШПФ працює за `O(N log N)` замість `O(N²)`. АКФ трикутного імпульсу — гладка
@@ -506,20 +509,20 @@ scikit-learn&pandas/
 ## Розділ 6. Аналіз динаміки криптовалют
 
 **Дані.** Ті самі 10 криптовалют, що й у табл. 6.1, — **свіжі дані CoinGecko за 28.11.2025 – 27.11.2026**
-([`datasets/crypto_coins`](6-section/datasets/crypto_coins), скрипт оновлення
-[`download_coingecko.py`](6-section/datasets/download_coingecko.py)). Безкоштовний API віддає лише останні 365 днів,
+([`datasets/crypto_coins`](coursework/6-section/datasets/crypto_coins), скрипт оновлення
+[`download_coingecko.py`](coursework/6-section/datasets/download_coingecko.py)). Безкоштовний API віддає лише останні 365 днів,
 чого вистачає для «останнього року» з умов 6.1/6.2. Знімок dataset посібника (до 31.03.2024) збережено в
-[`datasets/crypto_coins_2024`](6-section/datasets/crypto_coins_2024) — для верифікації методики та порівняння.
-Спільний код: [`6-section/crypto.py`](6-section/crypto.py). Позначення: **жирним** — висока кореляція (R > 0.85), курсивом — низька (|R| < 0.1).
+[`datasets/crypto_coins_2024`](coursework/6-section/datasets/crypto_coins_2024) — для верифікації методики та порівняння.
+Спільний код: [`6-section/crypto.py`](coursework/6-section/crypto.py). Позначення: **жирним** — висока кореляція (R > 0.85), курсивом — низька (|R| < 0.1).
 
 > **Верифікація методики.** Матриця кореляції *ціни*, розрахована нашим кодом на знімку посібника,
 > збігається з табл. 6.4 **до третього знака** (max |ΔR| < 0.0005) — див.
-> [`verification_price_vs_table_6_4.txt`](6-section/1-task/results/verification_price_vs_table_6_4.txt).
+> [`verification_price_vs_table_6_4.txt`](coursework/6-section/1-task/results/verification_price_vs_table_6_4.txt).
 
 <a id="t6-1"></a>
 ### Завдання 6.1 — кореляційна матриця капіталізації
 
-**Код:** [`6-section/1-task/main.py`](6-section/1-task/main.py)
+**Код:** [`6-section/1-task/main.py`](coursework/6-section/1-task/main.py)
 
 | | BTC | ETH | USDT | BNB | SOL | STETH | XRP | USDC | DOGE | ADA |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -534,11 +537,11 @@ scikit-learn&pandas/
 | **DOGE** | 0.788 | 0.810 | 0.587 | 0.839 | 0.760 | 0.703 | **0.951** | 0.568 | 1.000 | |
 | **ADA** | 0.797 | 0.848 | 0.408 | **0.871** | 0.810 | 0.765 | **0.961** | 0.489 | **0.955** | 1.000 |
 
-![6.1](6-section/1-task/images/6_1_corr_market_cap.png)
-![6.1 ряди](6-section/1-task/images/6_1_market_cap_series.png)
+![6.1](coursework/6-section/1-task/images/6_1_corr_market_cap.png)
+![6.1 ряди](coursework/6-section/1-task/images/6_1_market_cap_series.png)
 
 Як змінилась структура кореляцій капіталізації порівняно з роком посібника (топ-5 змін,
-повна таблиця — [`corr_shift_top10.md`](6-section/1-task/results/corr_shift_top10.md)):
+повна таблиця — [`corr_shift_top10.md`](coursework/6-section/1-task/results/corr_shift_top10.md)):
 
 | пара | R 2023–24 | R 2025–26 | ΔR |
 |---|---|---|---|
@@ -550,7 +553,7 @@ scikit-learn&pandas/
 
 <details><summary>Теплова карта капіталізації за 2023–2024 (знімок посібника)</summary>
 
-![](6-section/1-task/images/6_1_corr_market_cap_2024.png)
+![](coursework/6-section/1-task/images/6_1_corr_market_cap_2024.png)
 </details>
 
 **Висновки.**
@@ -568,14 +571,14 @@ scikit-learn&pandas/
 <a id="t6-2"></a>
 ### Завдання 6.2 — кореляційна матриця загального обсягу торгів
 
-**Код:** [`6-section/2-task/main.py`](6-section/2-task/main.py) · таблиця: [`corr_total_volume.md`](6-section/2-task/results/corr_total_volume.md)
+**Код:** [`6-section/2-task/main.py`](coursework/6-section/2-task/main.py) · таблиця: [`corr_total_volume.md`](coursework/6-section/2-task/results/corr_total_volume.md)
 
-![6.2](6-section/2-task/images/6_2_corr_total_volume.png)
-![6.2 vs 6.1](6-section/2-task/images/6_2_vs_6_1_scatter.png)
+![6.2](coursework/6-section/2-task/images/6_2_corr_total_volume.png)
+![6.2 vs 6.1](coursework/6-section/2-task/images/6_2_vs_6_1_scatter.png)
 
 <details><summary>Ряди обсягу торгів</summary>
 
-![](6-section/2-task/images/6_2_total_volume_series.png)
+![](coursework/6-section/2-task/images/6_2_total_volume_series.png)
 </details>
 
 **Висновки.**
@@ -595,7 +598,7 @@ scikit-learn&pandas/
 Глибина історії: 60, 90, 180, 270 днів. Параметр — ціна.
 **Метод.** Алгоритм 6.2 (перебір частоти зрізу ФНЧ 2…60 циклів/рік) + Алгоритм 6.1 (ФНЧ з доповненням до парної,
 структурна ідентифікація на поліномах до 6-го ступеня). Для чесності — порівняння з **наївним прогнозом** «завтра = сьогодні».
-**Код:** [`6-section/3-task/main.py`](6-section/3-task/main.py)
+**Код:** [`6-section/3-task/main.py`](coursework/6-section/3-task/main.py)
 
 | | BTC | ETH | USDT | BNB | SOL | STETH | XRP | USDC | DOGE | ADA |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -605,13 +608,13 @@ scikit-learn&pandas/
 | краще за наївний? | ні | ні | ні | **так** | ні | ні | ні | ні | **так** | **так** |
 | похибка на 3 міс. | 102% | 109% | 0.2% | 57% | 115% | 109% | 142% | 0.3% | 36% | 49% |
 
-![6.3 BTC](6-section/3-task/images/6_3_forecast_BTC.png)
-![6.3 похибки](6-section/3-task/images/6_3_error_heatmap.png)
+![6.3 BTC](coursework/6-section/3-task/images/6_3_forecast_BTC.png)
+![6.3 похибки](coursework/6-section/3-task/images/6_3_error_heatmap.png)
 
 <details><summary>Прогнози ETH і SOL</summary>
 
-![](6-section/3-task/images/6_3_forecast_ETH.png)
-![](6-section/3-task/images/6_3_forecast_SOL.png)
+![](coursework/6-section/3-task/images/6_3_forecast_ETH.png)
+![](coursework/6-section/3-task/images/6_3_forecast_SOL.png)
 </details>
 
 **Висновки.**
@@ -635,7 +638,7 @@ scikit-learn&pandas/
 <a id="t7-1"></a>
 ### Завдання 7.1 — Decision Tree
 
-**Код:** [`7-section/1-task/main.py`](7-section/1-task/main.py) · протокол з правилами дерева: [`protocol_7_1.txt`](7-section/1-task/results/protocol_7_1.txt)
+**Код:** [`7-section/1-task/main.py`](coursework/7-section/1-task/main.py) · протокол з правилами дерева: [`protocol_7_1.txt`](coursework/7-section/1-task/results/protocol_7_1.txt)
 
 | метрика | значення |
 |---|---|
@@ -644,10 +647,10 @@ scikit-learn&pandas/
 | помилки | 1 virginica → versicolor |
 | новий об'єкт `[3.0, 3.7, 4.1, 2.4]` | **versicolor** |
 
-![7.1 pairplot](7-section/1-task/images/7_1_pairplot.png)
-![7.1 матриця](7-section/1-task/images/7_1_confusion_matrix.png)
-![7.1 дерево](7-section/1-task/images/7_1_tree.png)
-![7.1 важливість](7-section/1-task/images/7_1_feature_importance.png)
+![7.1 pairplot](coursework/7-section/1-task/images/7_1_pairplot.png)
+![7.1 матриця](coursework/7-section/1-task/images/7_1_confusion_matrix.png)
+![7.1 дерево](coursework/7-section/1-task/images/7_1_tree.png)
+![7.1 важливість](coursework/7-section/1-task/images/7_1_feature_importance.png)
 
 **Висновки.** Setosa відокремлюється ідеально однією умовою по довжині/ширині пелюстки; плутаються лише versicolor і virginica,
 чиї області в просторі ознак перекриваються. Дерево майже повністю спирається на ознаки пелюстки. Точність 1.0 на навчальній
@@ -660,15 +663,15 @@ scikit-learn&pandas/
 
 **SN = 16 — парний → K-Nearest Neighbors.** Оптимальне K обрано за 5-кратною крос-валідацією на навчальній вибірці
 (на 30 тестових об'єктах точність надто «зерниста» для вибору K). Для додаткових балів застосовано також Gaussian NB.
-**Код:** [`7-section/2-task/main.py`](7-section/2-task/main.py)
+**Код:** [`7-section/2-task/main.py`](coursework/7-section/2-task/main.py)
 
 | модель | точність (тест) | точність (10-fold CV) | новий об'єкт |
 |---|---|---|---|
 | KNN (K = 10) | **1.000** | **0.973** | versicolor |
 | Gaussian NB | 0.967 | 0.953 | virginica |
 
-![7.2 K](7-section/2-task/images/7_2_knn_accuracy_vs_k.png)
-![7.2 матриці](7-section/2-task/images/7_2_confusion_matrices.png)
+![7.2 K](coursework/7-section/2-task/images/7_2_knn_accuracy_vs_k.png)
+![7.2 матриці](coursework/7-section/2-task/images/7_2_confusion_matrices.png)
 
 **Висновки.** KNN із `K* = 10` точніший: класи Iris компактні в просторі ознак, і голосування сусідів добре це використовує.
 Малі K (1–3) перенавчаються на шумних точках, великі (> 20) розмивають межу versicolor/virginica.
@@ -683,19 +686,19 @@ scikit-learn&pandas/
 ## Розділ 8. Кластеризація
 
 K-Means (`k-means++`, `n_init = 10`). Номери кластерів довільні, тому для оцінки точності вони зіставляються з класами
-угорським алгоритмом; додатково — ARI (індекс Ренда) і коефіцієнт силуету. Спільний код: [`8-section/kmeans_common.py`](8-section/kmeans_common.py).
+угорським алгоритмом; додатково — ARI (індекс Ренда) і коефіцієнт силуету. Спільний код: [`8-section/kmeans_common.py`](coursework/8-section/kmeans_common.py).
 
 <a id="t8-1"></a>
 ### Завдання 8.1 — K-Means зі стандартизацією
 
-**Код:** [`8-section/1-task/main.py`](8-section/1-task/main.py)
+**Код:** [`8-section/1-task/main.py`](coursework/8-section/1-task/main.py)
 
 | K лікоть | K силует | K | accuracy | ARI | silhouette | inertia |
 |---|---|---|---|---|---|---|
 | 3 | 2 | 3 | 0.833 | 0.620 | 0.460 | 139.8 |
 
-![8.1 лікоть](8-section/1-task/images/8_1_elbow.png)
-![8.1](8-section/1-task/images/8_1_true_vs_pred.png)
+![8.1 лікоть](coursework/8-section/1-task/images/8_1_elbow.png)
+![8.1](coursework/8-section/1-task/images/8_1_true_vs_pred.png)
 
 **Висновки.** Правило ліктя дає `K = 3` (збігається з кількістю видів). Setosa кластеризується без помилок; 25 помилок —
 на межі versicolor/virginica, яка в просторі ознак не має «щілини» (червоні кола на графіку).
@@ -705,7 +708,7 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 <a id="t8-2"></a>
 ### Завдання 8.2 — K-Means без стандартизації + силует
 
-**Код:** [`8-section/2-task/main.py`](8-section/2-task/main.py)
+**Код:** [`8-section/2-task/main.py`](coursework/8-section/2-task/main.py)
 
 | дані | K | accuracy | ARI | silhouette |
 |---|---|---|---|---|
@@ -714,9 +717,9 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 | стандартизовані | 2 | 0.667 | 0.568 | 0.582 |
 | стандартизовані | 3 | 0.833 | 0.620 | 0.460 |
 
-![8.2](8-section/2-task/images/8_2_true_vs_pred.png)
-![8.2 лікоть і силует](8-section/2-task/images/8_2_elbow_silhouette.png)
-![8.2 силует](8-section/2-task/images/8_2_silhouette_compare.png)
+![8.2](coursework/8-section/2-task/images/8_2_true_vs_pred.png)
+![8.2 лікоть і силует](coursework/8-section/2-task/images/8_2_elbow_silhouette.png)
+![8.2 силует](coursework/8-section/2-task/images/8_2_silhouette_compare.png)
 
 **Висновки.**
 - **Неочікувано, але закономірно: без стандартизації точність вища** (0.893 проти 0.833). У Iris найінформативніші
@@ -736,14 +739,14 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 ## Курсовий проект, частина 1 (pandas)
 
 Завдання: `Інтелектуальний_аналіз_даних_КП_завдання_ч1.pdf` (локальний файл, у репозиторій не входить).
-Код: [`scikit-learn&pandas/1-section`](scikit-learn&pandas/1-section). Мій варіант — **16 (парний)**, але кожен скрипт розв'язує **обидва варіанти**:
+Код: [`coursework/scikit-learn&pandas/1-section`](coursework/scikit-learn&pandas/1-section). Мій варіант — **16 (парний)**, але кожен скрипт розв'язує **обидва варіанти**:
 результати лежать у `results/even`, `results/odd`, графіки — у `images/even`, `images/odd`.
-Спільні налаштування — [`kp_common.py`](scikit-learn&pandas/1-section/kp_common.py). Вибірки даних надані викладачем.
+Спільні налаштування — [`kp_common.py`](coursework/scikit-learn&pandas/1-section/kp_common.py). Вибірки даних надані викладачем.
 
 <a id="kp1-1"></a>
 ### Завдання 1 — видалення дублікатів
 
-**Код:** [`1-task/main.py`](scikit-learn&pandas/1-section/1-task/main.py) · дані: [`1.csv`](scikit-learn&pandas/1-section/1-task/1.csv) (33 рядки)
+**Код:** [`1-task/main.py`](coursework/scikit-learn&pandas/1-section/1-task/main.py) · дані: [`1.csv`](coursework/scikit-learn&pandas/1-section/1-task/1.csv) (33 рядки)
 
 | варіант | критерій дублювання | знайдено | залишилось | що видалено |
 |---|---|---|---|---|
@@ -759,7 +762,7 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 <a id="kp1-2"></a>
 ### Завдання 2 — заповнення пропусків
 
-**Код:** [`2-task/main.py`](scikit-learn&pandas/1-section/2-task/main.py) · дані: [`2.csv`](scikit-learn&pandas/1-section/2-task/2.csv) (51 рядок, 53 пропуски зі 153 значень)
+**Код:** [`2-task/main.py`](coursework/scikit-learn&pandas/1-section/2-task/main.py) · дані: [`2.csv`](coursework/scikit-learn&pandas/1-section/2-task/2.csv) (51 рядок, 53 пропуски зі 153 значень)
 
 | ряд | пропусків | **парний: середнє** | непарний: медіана | СКВ до → після (парний) |
 |---|---|---|---|---|
@@ -767,11 +770,11 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 | Param2 | 18 | 0.5550 | 0.5733 | 0.269 → 0.215 |
 | Param3 | 16 | 0.5812 | 0.5779 | 0.271 → 0.224 |
 
-![Заповнення середнім](scikit-learn&pandas/1-section/2-task/images/even/filled.png)
+![Заповнення середнім](coursework/scikit-learn&pandas/1-section/2-task/images/even/filled.png)
 
 <details><summary>Непарний варіант (медіана)</summary>
 
-![](scikit-learn&pandas/1-section/2-task/images/odd/filled.png)
+![](coursework/scikit-learn&pandas/1-section/2-task/images/odd/filled.png)
 </details>
 
 **Висновок.** Заповнення середнім не змінює середнє ряду, медіаною — не змінює медіану, але обидва способи штучно зменшують розкид
@@ -786,7 +789,7 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 **Метод.** Найкращий метод інтерполяції обрано не на око, а перевіркою на відомих точках: кожна внутрішня відома точка по черзі
 прибирається, відновлюється методом і порівнюється з істинним значенням (leave-one-out RMSE). Перевірено `linear`, `quadratic`,
 `cubic`, `spline`, `pchip`, `akima` та лінійну інтерполяцію логарифма (`log-linear` — лише для додатних рядів).
-**Код:** [`3-task/main.py`](scikit-learn&pandas/1-section/3-task/main.py)
+**Код:** [`3-task/main.py`](coursework/scikit-learn&pandas/1-section/3-task/main.py)
 
 | варіант / ряд | монотонність | природа ряду | найкращий метод | RMSE | інтерпольовані значення |
 |---|---|---|---|---|---|
@@ -795,13 +798,13 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 | непарний, Param1 | спадає | лінійний | linear | 0 | 83, 80, 78 |
 | непарний, Param2 | спадає | парабола (сталі другі різниці) | **quadratic** | 1.9e-15 (linear: 1.38) | −23, −35 |
 
-![Парний Param2](scikit-learn&pandas/1-section/3-task/images/even/Param2.png)
+![Парний Param2](coursework/scikit-learn&pandas/1-section/3-task/images/even/Param2.png)
 
 <details><summary>Решта графіків (Param1 парного, обидва ряди непарного)</summary>
 
-![](scikit-learn&pandas/1-section/3-task/images/even/Param1.png)
-![](scikit-learn&pandas/1-section/3-task/images/odd/Param1.png)
-![](scikit-learn&pandas/1-section/3-task/images/odd/Param2.png)
+![](coursework/scikit-learn&pandas/1-section/3-task/images/even/Param1.png)
+![](coursework/scikit-learn&pandas/1-section/3-task/images/odd/Param1.png)
+![](coursework/scikit-learn&pandas/1-section/3-task/images/odd/Param2.png)
 </details>
 
 **Висновок.** Перший ряд в обох варіантах лінійний — лінійна інтерполяція відновлює його точно. Для другого ряду найкращий метод
@@ -813,14 +816,14 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 <a id="kp1-4"></a>
 ### Завдання 4 — кореляція та екстремум
 
-**Код:** [`4-task/main.py`](scikit-learn&pandas/1-section/4-task/main.py) · дані: [`4.csv`](scikit-learn&pandas/1-section/4-task/4.csv)
+**Код:** [`4-task/main.py`](coursework/scikit-learn&pandas/1-section/4-task/main.py) · дані: [`4.csv`](coursework/scikit-learn&pandas/1-section/4-task/4.csv)
 
 | варіант | пара | R Пірсона | екстремум |
 |---|---|---|---|
 | **парний** | Param1–Param3 | **−1.000** | max(Param2) = **180** |
 | непарний | Param1–Param2 | +1.000 | min(Param1) = 1 |
 
-![Кореляція](scikit-learn&pandas/1-section/4-task/images/even/scatter.png)
+![Кореляція](coursework/scikit-learn&pandas/1-section/4-task/images/even/scatter.png)
 
 **Висновок.** Ряди строго лінійно залежні: `Param2 = 10·Param1`, `Param3 = 210 − 10·Param1`, тому кореляція дорівнює ±1
 (функціональний зв'язок). Рангова кореляція Спірмена дає те саме.
@@ -830,18 +833,18 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 <a id="kp1-5"></a>
 ### Завдання 5 — groupby
 
-**Код:** [`5-task/main.py`](scikit-learn&pandas/1-section/5-task/main.py) · дані: [`5.csv`](scikit-learn&pandas/1-section/5-task/5.csv) (9 продажів; перевірено, що `Income = Price · Qty`)
+**Код:** [`5-task/main.py`](coursework/scikit-learn&pandas/1-section/5-task/main.py) · дані: [`5.csv`](coursework/scikit-learn&pandas/1-section/5-task/5.csv) (9 продажів; перевірено, що `Income = Price · Qty`)
 
 | варіант | питання 1 | відповідь | питання 2 | відповідь |
 |---|---|---|---|---|
 | **парний** | авто якої марки — найбільший прибуток | **Honda і Toyota — рівність, по 60 000** (BMW 40 000, Suzuki 15 000) | найбільш прибуткова форма | **offline** — 170 000 (online 147 000) |
 | непарний | мотоцикли якої марки — найбільший прибуток | Honda — 60 000 (BMW 50 000, Suzuki 32 000) | найменш прибуткова форма | online — 147 000 |
 
-![groupby](scikit-learn&pandas/1-section/5-task/images/even/groupby.png)
+![groupby](coursework/scikit-learn&pandas/1-section/5-task/images/even/groupby.png)
 
 <details><summary>Непарний варіант</summary>
 
-![](scikit-learn&pandas/1-section/5-task/images/odd/groupby.png)
+![](coursework/scikit-learn&pandas/1-section/5-task/images/odd/groupby.png)
 </details>
 
 **Висновок.** Серед автомобілів — рівність: `idxmax()` повернув би лише першу марку (Honda) і приховав би Toyota, тому в коді шукаються
@@ -854,7 +857,7 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 ## Курсовий проект, частина 2
 
 Завдання: `Інтелектуальний_аналіз_даних_КП_завдання_ч2.pdf` (локальний файл, у репозиторій не входить).
-Код: [`scikit-learn&pandas/4-section(official 2)`](scikit-learn&pandas/4-section%28official%202%29). Мій варіант — **16 (парний)**, але розв'язано **обидва варіанти**.
+Код: [`coursework/scikit-learn&pandas/4-section(official 2)`](coursework/scikit-learn&pandas/4-section%28official%202%29). Мій варіант — **16 (парний)**, але розв'язано **обидва варіанти**.
 Скрипти самодостатні (без `dm_library`) і детально прокоментовані, бо код курсового проекту йде й у паперовий звіт.
 Завдання 2 і 3 за змістом збігаються з розділами [7](#s7) і [8](#s8) посібника.
 
@@ -862,17 +865,17 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 ### Завдання 1 — регресія «ефективність від дозування» (Med.csv)
 
 **Умова.** Парний варіант → **DecisionTreeRegressor**, непарний → **KNeighborsRegressor**. Оцінити якість моделі та інтерполювати ефективність при дозуванні **61**.
-**Дані.** [`Med.csv`](scikit-learn&pandas/4-section%28official%202%29/1-task/Med.csv): 50 точок, дозування 2…100 з кроком 2, ефективність 0…100, пропусків немає.
+**Дані.** [`Med.csv`](coursework/scikit-learn&pandas/4-section%28official%202%29/1-task/Med.csv): 50 точок, дозування 2…100 з кроком 2, ефективність 0…100, пропусків немає.
 **Метод.** Розбиття 80/20; параметри дерева (`max_depth`, `min_samples_leaf`) підібрано 5-кратною крос-валідацією на навчальній вибірці.
 Вибірка мала, тому якість додатково оцінено крос-валідацією leave-one-out (LOO).
-**Код:** [`1-task/main.py`](scikit-learn&pandas/4-section%28official%202%29/1-task/main.py)
+**Код:** [`1-task/main.py`](coursework/scikit-learn&pandas/4-section%28official%202%29/1-task/main.py)
 
 | модель | параметри | MAE (тест) | RMSE (тест) | R² (тест) | MAE (LOO) | RMSE (LOO) | R² (LOO) | ефективність при 61 |
 |---|---|---|---|---|---|---|---|---|
 | **DecisionTreeRegressor** (парний) | max_depth = 6 | 1.00 | 1.79 | 0.998 | 4.05 | 11.16 | 0.934 | **50.0** |
 | KNeighborsRegressor (непарний) | K = 2 | 1.20 | 2.39 | 0.997 | 2.28 | 7.25 | 0.972 | 45.0 |
 
-![Регресія Med.csv](scikit-learn&pandas/4-section%28official%202%29/1-task/images/regression.png)
+![Регресія Med.csv](coursework/scikit-learn&pandas/4-section%28official%202%29/1-task/images/regression.png)
 
 **Висновки.**
 - Модель дерева рішень описує залежність майже ідеально (R² = 0.998 на тесті), але це оптимістична оцінка: у тест потрапило 10 точок,
@@ -892,7 +895,7 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 
 **Умова.** Decision Tree для всіх варіантів; парний варіант — ще й **K-Nearest Neighbors**, непарний — **Gaussian Naive Bayes**. Розбиття 80/20, точність,
 матриця помилок, дерево рішень, класифікація нового об'єкта.
-**Код:** [`2-task/main.py`](scikit-learn&pandas/4-section%28official%202%29/2-task/main.py) · протокол: [`results/protocol.txt`](scikit-learn&pandas/4-section%28official%202%29/2-task/results/protocol.txt)
+**Код:** [`2-task/main.py`](coursework/scikit-learn&pandas/4-section%28official%202%29/2-task/main.py) · протокол: [`results/protocol.txt`](coursework/scikit-learn&pandas/4-section%28official%202%29/2-task/results/protocol.txt)
 
 Датасет: 150 рядків, 5 колонок (4 ознаки + клас), пропусків немає.
 
@@ -903,13 +906,13 @@ K-Means (`k-means++`, `n_init = 10`). Номери кластерів довіл
 | помилки | 1 versicolor → virginica | 1 versicolor → virginica | по одній в обидва боки versicolor ↔ virginica |
 | новий об'єкт `[5.9, 3.0, 5.1, 1.8]` | virginica | virginica | virginica |
 
-![Iris pairplot](scikit-learn&pandas/4-section%28official%202%29/2-task/images/pairplot.png)
-![Матриці помилок](scikit-learn&pandas/4-section%28official%202%29/2-task/images/confusion_matrices.png)
-![KNN від K](scikit-learn&pandas/4-section%28official%202%29/2-task/images/knn_accuracy_vs_k.png)
+![Iris pairplot](coursework/scikit-learn&pandas/4-section%28official%202%29/2-task/images/pairplot.png)
+![Матриці помилок](coursework/scikit-learn&pandas/4-section%28official%202%29/2-task/images/confusion_matrices.png)
+![KNN від K](coursework/scikit-learn&pandas/4-section%28official%202%29/2-task/images/knn_accuracy_vs_k.png)
 
 <details><summary>Дерево рішень</summary>
 
-![](scikit-learn&pandas/4-section%28official%202%29/2-task/images/decision_tree.png)
+![](coursework/scikit-learn&pandas/4-section%28official%202%29/2-task/images/decision_tree.png)
 </details>
 
 **Висновки.** Дерево і KNN дають 96.7% і помиляються на одному й тому самому об'єкті — на межі versicolor/virginica, де класи
@@ -924,20 +927,20 @@ Gaussian NB трохи слабший (93.3%): він припускає нез�
 
 Завдання однакове для обох варіантів.
 
-**Код:** [`3-task/main.py`](scikit-learn&pandas/4-section%28official%202%29/3-task/main.py) · протокол: [`results/protocol.txt`](scikit-learn&pandas/4-section%28official%202%29/3-task/results/protocol.txt)
+**Код:** [`3-task/main.py`](coursework/scikit-learn&pandas/4-section%28official%202%29/3-task/main.py) · протокол: [`results/protocol.txt`](coursework/scikit-learn&pandas/4-section%28official%202%29/3-task/results/protocol.txt)
 
 | дані | K | accuracy | ARI | силует | помилок | K за силуетом |
 |---|---|---|---|---|---|---|
 | зі стандартизацією | 3 | 0.833 | 0.620 | 0.460 | 25 | 2 |
 | без стандартизації | 3 | **0.893** | **0.730** | 0.553 | 16 | 2 |
 
-![Зі стандартизацією](scikit-learn&pandas/4-section%28official%202%29/3-task/images/true_vs_pred_std.png)
-![Без стандартизації](scikit-learn&pandas/4-section%28official%202%29/3-task/images/true_vs_pred_raw.png)
+![Зі стандартизацією](coursework/scikit-learn&pandas/4-section%28official%202%29/3-task/images/true_vs_pred_std.png)
+![Без стандартизації](coursework/scikit-learn&pandas/4-section%28official%202%29/3-task/images/true_vs_pred_raw.png)
 
 <details><summary>Вибір K: правило ліктя і силует</summary>
 
-![](scikit-learn&pandas/4-section%28official%202%29/3-task/images/k_choice_std.png)
-![](scikit-learn&pandas/4-section%28official%202%29/3-task/images/k_choice_raw.png)
+![](coursework/scikit-learn&pandas/4-section%28official%202%29/3-task/images/k_choice_std.png)
+![](coursework/scikit-learn&pandas/4-section%28official%202%29/3-task/images/k_choice_raw.png)
 </details>
 
 **Висновки.** K = 3 визначено правилом ліктя (силует віддає перевагу K = 2, бо versicolor і virginica утворюють одну суцільну хмару).
@@ -955,7 +958,7 @@ Gaussian NB трохи слабший (93.3%): він припускає нез�
 
 | матеріал | папка | коротко |
 |---|---|---|
-| С. Николенко та ін. «Глубокое обучение» (2018) | [`extra/nikolenko-deep-learning`](extra/nikolenko-deep-learning/README.md) | 41 експеримент за главами 2–10: NumPy з нуля → PyTorch (CNN, RNN, word2vec, GAN, RL, VAE) |
+| С. Николенко та ін. «Глубокое обучение» (2018) | [`extra/nikolenko-deep-learning`](extra/nikolenko-deep-learning/README.md) | 42 експерименти за главами 2–10: NumPy з нуля → PyTorch (CNN, RNN, word2vec, GAN, RL, VAE) |
 | «Мультиплексний спосіб передавання даних в системах залишкових класів» | [`extra/rns-multiplexing`](extra/rns-multiplexing/README.md) | СЗК, комплексні канали залишків, рис. 1–4 + Монте-Карло, формули швидкості |
 | «Методика структурної ідентифікації моделей нестаціонарних квазіперіодичних процесів» | [`extra/quasiperiodic-processes`](extra/quasiperiodic-processes/README.md) | спектри похідних, показник модальності, ФНЧ, обмеження методики |
 | «Обґрунтування швидких алгоритмів класифікації на множинах Big Data» | [`extra/fast-classification`](extra/fast-classification/README.md) | M-means: центри класів, адаптивні метрики й правила проти KNN |

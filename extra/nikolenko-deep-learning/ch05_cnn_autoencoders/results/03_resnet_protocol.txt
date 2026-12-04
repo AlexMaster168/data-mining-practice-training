@@ -1,14 +1,6 @@
-8 шарів, plain: параметрів 14,378, test acc 0.7917
-8 шарів, residual: параметрів 14,378, test acc 0.7437
-20 шарів, plain: параметрів 42,410, test acc 0.6827
-20 шарів, residual: параметрів 42,410, test acc 0.7693
-44 шарів, plain: параметрів 98,474, test acc 0.6327
-44 шарів, residual: параметрів 98,474, test acc 0.7807
-
-            мережа  параметрів  train loss (останні батчі)  test acc
-    8 шарів, plain       14378                    0.537573  0.791667
- 8 шарів, residual       14378                    0.546732  0.743667
-   20 шарів, plain       42410                    0.539870  0.682667
-20 шарів, residual       42410                    0.477838  0.769333
-   44 шарів, plain       98474                    0.796879  0.632667
-44 шарів, residual       98474                    0.478579  0.780667
+8 шарів, plain: train loss 0.2931, train acc 0.8962, test acc 0.8750 (478 с)
+8 шарів, residual: train loss 0.3176, train acc 0.8863, test acc 0.8739 (502 с)
+20 шарів, plain: train loss 0.2715, train acc 0.9052, test acc 0.8847 (1275 с)
+20 шарів, residual: train loss 0.2606, train acc 0.9069, test acc 0.8873 (1296 с)
+44 шарів, plain: train loss 0.5250, train acc 0.7937, test acc 0.7850 (2333 с)
+44 шарів, residual: train loss 0.2692, train acc 0.9016, test acc 0.8834 (2376 с)

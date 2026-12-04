@@ -5,7 +5,7 @@
 
 | папка | матеріал | що реалізовано |
 |---|---|---|
-| [`nikolenko-deep-learning/`](nikolenko-deep-learning/README.md) | С. Николенко, А. Кадурин, Е. Архангельская. «Глубокое обучение» (2018) — `Nikolenko_2018_480.pdf` (локальний файл, у репозиторій не входить) | 41 експеримент за главами 2–10: основи на NumPy з нуля, далі PyTorch |
+| [`nikolenko-deep-learning/`](nikolenko-deep-learning/README.md) | С. Николенко, А. Кадурин, Е. Архангельская. «Глубокое обучение» (2018) — `Nikolenko_2018_480.pdf` (локальний файл, у репозиторій не входить) | 42 експерименти за главами 2–10: основи на NumPy з нуля, далі PyTorch |
 | [`rns-multiplexing/`](rns-multiplexing/README.md) | Багачук, Гаджиєв, Назаренко, Одегов, Степанов. «Мультиплексний спосіб передавання даних в системах залишкових класів» | СЗК, ККЗ, рис. 1–4 + Монте-Карло, формули (5)–(9), пошук алфавітів ≈ 2ⁿ |
 | [`quasiperiodic-processes/`](quasiperiodic-processes/README.md) | Одегов, Гаджиєв, Глазунова, Буката, Кочеткова. «Методика структурної ідентифікації моделей нестаціонарних квазіперіодичних процесів» | модель (9), спектри похідних, показник модальності, ФНЧ, обмеження методики |
 | [`fast-classification/`](fast-classification/README.md) | Одегов, Гаджиєв, Буката, Глазунова, Кочеткова. «Обґрунтування швидких алгоритмів класифікації на множинах Big Data» | центри класів, адаптивні метрики й правила, табл. 2, байєсівський еталон |
@@ -18,7 +18,7 @@ pip install -r requirements.txt torch torchvision     # PyTorch потрібен
 python extra/rns-multiplexing/main.py
 python extra/quasiperiodic-processes/main.py
 python extra/fast-classification/main.py
-python extra/nikolenko-deep-learning/run_all.py        # усі глави книги (≈ 1.5–2 год на CPU)
+python extra/nikolenko-deep-learning/run_all.py        # усі глави книги (≈ 3–4 год на CPU)
 python extra/nikolenko-deep-learning/run_all.py 2 3    # лише глави 2 і 3
 ```
 

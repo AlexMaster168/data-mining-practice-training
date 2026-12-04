@@ -72,3 +72,20 @@ def similarity_auc(E, w2i):
     r = [s for s in (cos(a, b) for a, b in RELATED) if s is not None]
     u = [s for s in (cos(a, b) for a, b in UNRELATED) if s is not None]
     return np.mean([x > y for x in r for y in u]), np.mean(r), np.mean(u)
+
+
+def hj_spearman(E, w2i):
+    """Кореляція Спірмена між косинусною схожістю векторів і оцінками людей на датасеті HJ
+    (російський переклад WordSim-353, RUSSE 2015, github.com/nlpub/russe-evaluation).
+    Повертає (ρ, кількість пар, обидва слова яких є у словнику)."""
+    import pandas as pd
+    from scipy.stats import spearmanr
+    p = C._download("https://raw.githubusercontent.com/nlpub/russe-evaluation/master/russe/evaluation/hj.csv",
+                    C.DATA / "hj.csv")
+    En = E / (np.linalg.norm(E, axis=1, keepdims=True) + 1e-9)
+    sims, gold = [], []
+    for w1, w2, score in pd.read_csv(p).itertuples(index=False):
+        if w1 in w2i and w2 in w2i:
+            sims.append(float(En[w2i[w1]] @ En[w2i[w2]]))
+            gold.append(score)
+    return spearmanr(sims, gold).statistic, len(sims)
