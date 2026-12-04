@@ -1,0 +1,6 @@
+η = 0.01  BN = False: test acc 0.1135
+η = 0.01  BN = True : test acc 0.9250
+η = 0.1   BN = False: test acc 0.1135
+η = 0.1   BN = True : test acc 0.9482
+η = 1.0   BN = False: test acc 0.1135
+η = 1.0   BN = True : test acc 0.9257

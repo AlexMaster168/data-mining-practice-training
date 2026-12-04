@@ -1,0 +1,17 @@
+активація ініціалізація  std шар 1    std шар 5   std шар 10
+     Tanh    N(0, 0.01)   0.093041     0.000066 6.843801e-09
+     Tanh       N(0, 1)   0.954830     0.974220 9.741542e-01
+     Tanh        Xavier   0.356705     0.264391 2.029112e-01
+     Tanh            He   0.396635     0.540565 5.533818e-01
+     ReLU    N(0, 0.01)   0.054893     0.000010 1.936039e-10
+     ReLU       N(0, 1)   5.489262 96749.492188 1.936039e+10
+     ReLU        Xavier   0.240720     0.064739 1.235471e-02
+     ReLU            He   0.277250     0.298254 3.219780e-01
+  Tanh  N(0, 0.01): test acc 0.1135
+  Tanh  N(0, 1)   : test acc 0.1028
+  Tanh  Xavier    : test acc 0.9387
+  Tanh  He        : test acc 0.9590
+  ReLU  N(0, 0.01): test acc 0.1135
+  ReLU  N(0, 1)   : test acc 0.0980
+  ReLU  Xavier    : test acc 0.9233
+  ReLU  He        : test acc 0.9567

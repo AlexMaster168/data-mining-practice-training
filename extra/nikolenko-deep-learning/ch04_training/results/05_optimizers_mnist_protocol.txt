@@ -1,0 +1,7 @@
+SGD (η=0.05)        : test acc 0.9291
+Momentum (η=0.05)   : test acc 0.9718
+Nesterov (η=0.05)   : test acc 0.9706
+Adagrad (η=0.01)    : test acc 0.9719
+RMSprop (η=1e-3)    : test acc 0.9774
+Adadelta (η=1)      : test acc 0.9766
+Adam (η=1e-3)       : test acc 0.9749

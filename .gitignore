@@ -1,2 +1,8 @@
 __pycache__/
 *.pyc
+extra/nikolenko-deep-learning/data/
+*.pt
+
+# книги та статті (не публікуємо: авторське право, контакти авторів)
+*.pdf
+*.docx
